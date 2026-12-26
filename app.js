@@ -1,6 +1,7 @@
 // AGNOS mobil kabuğu. Veri: veri.js (gizli depo, kullanıcının anahtarıyla). Burada anahtar ya da kişisel veri yok.
 import { veriKur } from "./veri.js";
 import { createModuleStore } from "./modules.js";
+import { mountCharacter } from "./character/agnos-char.js";
 
 const $ = i => document.getElementById(i);
 const e = (tag, ayar = {}, ...ic) => {
@@ -24,13 +25,6 @@ const CIZIM = {
 const ciz = ad => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "ik"); s.setAttribute("aria-hidden", "true"); s.innerHTML = CIZIM[ad]; return s; };
 // Markalar kendi renkleriyle; tek renkli olanlar maskeyle boyanır
 const logo = ad => { const tek = ["openai", "github", "groq"].includes(ad), s = e("span", { cls: "logo " + (tek ? "tek" : "renk") }); s.style.setProperty("--l", `url("${new URL(`logolar/${ad}.svg`, location.href)}")`); if (ad === "groq") s.style.color = "#f55036"; return s; };
-/* Bölüm maskotları: AGNOS'un küçük robotu, her odada başka işte */
-const ELDE = {
-  gorev: '<g class="el"><rect x="60" y="42" width="24" height="30" rx="4" fill="#e9eef2"/><path d="m65 52 3 3 5-6M65 63l3 3 5-6" fill="none" stroke="#1c8ea0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>',
-  github: '<g class="el"><path d="M64 74 78 52" stroke="#93a3b0" stroke-width="6" stroke-linecap="round"/><path d="M74 44a9 9 0 1 0 13 9l-6 1-4-4z" fill="#b9c6d0"/></g>',
-  ai: '<g class="el" fill="none" stroke-width="3" stroke-linecap="round"><path d="M66 66c10 0 6-18 16-18" stroke="#4fd6e8"/><path d="M66 70c14 0 8 6 18 6" stroke="#f2b04c"/><circle cx="85" cy="48" r="3" fill="#4fd6e8" stroke="none"/><circle cx="87" cy="76" r="3" fill="#f2b04c" stroke="none"/></g>',
-};
-const maskot = tur => { const d = document.createElement("div"); d.innerHTML = `<svg viewBox="0 0 96 92" aria-hidden="true"><defs><linearGradient id="m${tur}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#33475a"/><stop offset="1" stop-color="#0f1a25"/></linearGradient></defs><path d="M22 60C8 58 10 82 2 82M26 70c-8 2-6 14-14 16" fill="none" stroke="#2b3d4e" stroke-width="3.4" stroke-linecap="round"/><path d="M28 88c0-22 6-30 18-30s18 8 18 30z" fill="url(#m${tur})" stroke="#5a7489" stroke-width="1.4"/><circle class="cek" cx="46" cy="73" r="4.6" fill="#4fd6e8"/><g class="kafa"><path d="M20 28c-4-14 8-24 24-24 18 0 30 10 26 25" fill="none" stroke="#c9d8e2" stroke-width="5" stroke-linecap="round"/><path d="M30 8c-6-6-14-4-16 1M56 6c6-6 14-3 15 3" fill="none" stroke="#c9d8e2" stroke-width="4" stroke-linecap="round"/><rect x="19" y="14" width="54" height="42" rx="19" fill="url(#m${tur})" stroke="#5a7489" stroke-width="1.4"/><rect x="25" y="24" width="42" height="23" rx="11.5" fill="#060c12"/><g class="goz" fill="#8df0ff"><rect x="33" y="30" width="6" height="11" rx="3"/><rect x="53" y="30" width="6" height="11" rx="3"/></g></g>${ELDE[tur] || ""}</svg>`; return d.firstChild; };
 const AI = { // ad, simge, şekil, taraf
   claude: ["Claude", () => logo("claude"), "daire"], chatgpt: ["ChatGPT", () => logo("openai"), "daire"], jetpost: ["Jetpost", () => ciz("ucak"), "kare"], github: ["GitHub", () => logo("github"), "kare"], obsidian: ["Obsidian", () => logo("obsidian"), "kare"],
   fable: ["Fable", () => ciz("motor"), "kare"], groq: ["Groq", () => logo("groq"), "daire"], gemini: ["Gemini", () => logo("gemini"), "daire"], cloudflare: ["Cloudflare", () => logo("cloudflare"), "daire"], puter: ["Puter", () => ciz("bulut"), "daire"],
@@ -129,7 +123,7 @@ function dugumAc(id) {
 }
 
 /* ---------- görevler ---------- */
-const bosluk = m => e("div", { cls: "bos" }, m, !anahtar || hata ? e("button", { cls: "dugme dar", textContent: anahtar ? "Anahtarı düzelt" : "Bağlan", onclick: () => baglan(hata) }) : null);
+const bosluk = m => e("div", { cls: "bos" }, e("img", { src: "character/start.webp", alt: "" }), m, !anahtar || hata ? e("button", { cls: "dugme dar", textContent: anahtar ? "Anahtarı düzelt" : "Bağlan", onclick: () => baglan(hata) }) : null);
 const iskelet = () => Array.from({ length: 6 }, () => e("div", { cls: "isk" }));
 function satir(simge, renk, ad, alt, sag, tik) { return e("button", { type: "button", cls: "satir", onclick: tik }, e("span", { cls: "rozet " + renk }, simge, renk ? e("b") : null), e("div", {}, e("strong", { textContent: ad }), e("small", { textContent: alt })), sag ? e("time", { textContent: sag }) : null); }
 function gorevEkrani() {
@@ -170,29 +164,53 @@ function aiEkrani() {
     e("div", { cls: "grup", textContent: "Geçişler" }), ...sec("gecis").map(id => satir(AI[id][1](), RENK[dugum(id).saglik] || "", AI[id][0], NE[id], "", () => dugumAc(id))));
 }
 
+/* ---------- karakter ---------- */
+// Her hareketin bir sebebi var: yazarken dinler, iş verince küreye dönüşür, iş sürerken düşünür, cevap gelince bitirir
+$("karakter").replaceChildren(); const figurler = [mountCharacter($("karakter"), { size: 560 })], agnos = { setState: h => figurler.forEach(f => f.setState(h)) };
+let gecici = null, kure = false;
+function hal(h, sure) { gecici = h; agnos.setState(h); clearTimeout(hal.t); hal.t = setTimeout(() => { gecici = null; halAyarla(); }, sure); }
+function halAyarla() {
+  if (gecici) return;
+  agnos.setState(kure ? "orb" : document.activeElement === $("mesaj") ? "listen" : gonderilen.some(g => !g.bitti) ? "think" : (veri?.dugumler || []).some(d => d.saglik === "bozuk") ? "error" : "idle");
+}
+$("dokun").onclick = () => { kure = !kure; halAyarla(); };
+$("mesaj").addEventListener("focus", () => { kure = false; halAyarla(); }); $("mesaj").addEventListener("blur", () => setTimeout(halAyarla, 60));
+
 /* ---------- laboratuvar ---------- */
-const G = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-const ESYA = {
-  kamera: `<defs>${G("k1", "#4a5762", "#141a20")}${G("k2", "#7fe9f7", "#0b3a48")}</defs><path d="M58 74 34 138M62 74v66M66 74l24 64" stroke="#6b7884" stroke-width="5" stroke-linecap="round"/><rect x="50" y="64" width="24" height="12" rx="3" fill="#2d3740"/><rect x="18" y="20" width="84" height="48" rx="9" fill="url(#k1)"/><rect x="28" y="12" width="26" height="11" rx="3" fill="#2d3740"/><circle cx="66" cy="44" r="20" fill="#0a0e12"/><circle cx="66" cy="44" r="14" fill="url(#k2)"/><circle cx="60" cy="38" r="4" fill="#fff" opacity=".8"/><circle cx="29" cy="31" r="3" fill="#ff5b50"/>`,
-  kitap: `<defs>${G("b1", "#c25446", "#7a2a22")}${G("b2", "#3f7fa6", "#1d4360")}${G("b3", "#d3a449", "#80581a")}</defs><g><rect x="8" y="110" width="104" height="26" rx="3" fill="url(#b2)"/><rect x="14" y="114" width="98" height="18" fill="#efe8d6"/><rect x="8" y="110" width="12" height="26" rx="3" fill="#1d4360"/></g><g transform="rotate(-3 60 95)"><rect x="16" y="84" width="92" height="25" rx="3" fill="url(#b1)"/><rect x="22" y="88" width="86" height="17" fill="#f3ecda"/><rect x="16" y="84" width="12" height="25" rx="3" fill="#7a2a22"/></g><g transform="rotate(4 60 70)"><rect x="12" y="60" width="86" height="23" rx="3" fill="url(#b3)"/><rect x="18" y="64" width="80" height="15" fill="#efe8d6"/><rect x="12" y="60" width="11" height="23" rx="3" fill="#80581a"/></g><path d="m40 54 52-22 5 7-51 24-9 1z" fill="#e0b13c"/><path d="m40 54-3 10 9-1z" fill="#2a2116"/>`,
-  dosya: `<defs>${G("d1", "#c9a26a", "#7d5b30")}</defs><path d="M10 62h40l8 10h54v64H10z" fill="#6a4c27"/><g transform="rotate(-5 60 90)"><rect x="24" y="50" width="70" height="72" fill="#ece6d8"/><rect x="31" y="57" width="26" height="30" fill="#39424b"/><circle cx="44" cy="68" r="6" fill="#0c1116"/><path d="M33 87c2-9 20-9 22 0z" fill="#0c1116"/><path d="M63 60h24M63 67h24M63 74h16M31 95h56M31 102h48" stroke="#9a917e" stroke-width="2.5"/></g><path d="M10 84h102l-6 52H10z" fill="url(#d1)"/><rect x="40" y="100" width="44" height="15" fill="none" stroke="#a5302a" stroke-width="3" transform="rotate(-8 62 107)"/><g transform="translate(74 92)"><circle cx="16" cy="16" r="15" fill="#bfe6f033" stroke="#aeb9c2" stroke-width="5"/><path d="m27 27 15 16" stroke="#33251a" stroke-width="8" stroke-linecap="round"/></g>`,
-  kale: `<defs>${G("t1", "#8f9aa3", "#434c55")}${G("t2", "#b9c3cb", "#66717b")}</defs><rect x="22" y="70" width="76" height="66" fill="url(#t1)"/><path d="M22 70V60h11v7h10v-7h12v7h10v-7h12v7h10v-7h11v10z" fill="url(#t2)"/><rect x="8" y="50" width="26" height="86" fill="url(#t2)"/><path d="M6 50V38h8v6h6v-6h8v6h0v-6h8v12z" fill="#c6cfd6"/><rect x="86" y="50" width="26" height="86" fill="url(#t1)"/><path d="M84 50V38h8v6h6v-6h8v6h0v-6h8v12z" fill="#8c97a0"/><path d="M48 136v-26a12 12 0 0 1 24 0v26z" fill="#1a1410"/><path d="M52 136v-25M60 136v-28M68 136v-25" stroke="#59422b" stroke-width="2.5"/><path d="M60 60V20" stroke="#c6cfd6" stroke-width="3"/><path d="M61 20h30l-8 9 8 9H61z" fill="#d1483f"/><path d="M19 70v14M99 70v14" stroke="#10151a" stroke-width="5"/>`,
-  defter: `<defs>${G("f1", "#2b3138", "#0d1115")}</defs><g transform="rotate(-7 60 96)"><rect x="24" y="52" width="76" height="86" rx="5" fill="url(#f1)"/><rect x="31" y="56" width="66" height="78" rx="2" fill="#d9d2c0"/><rect x="24" y="52" width="72" height="86" rx="5" fill="url(#f1)"/><path d="M84 52v86" stroke="#8d2b26" stroke-width="5"/><rect x="36" y="70" width="38" height="18" rx="2" fill="#b8ad95"/><path d="M41 76h28M41 82h18" stroke="#403a2d" stroke-width="2.5"/></g>`,
-};
-const esyaSvg = t => { const d = document.createElement("div"); d.innerHTML = `<svg viewBox="0 0 120 142" aria-hidden="true">${ESYA[t] || ESYA.defter}</svg>`; return d.firstChild; };
-const holo = () => { const d = document.createElement("div"); d.className = "holo"; d.innerHTML = `<svg viewBox="0 0 120 142" aria-hidden="true"><defs><linearGradient id="h1" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#4fd6e8" stop-opacity=".5"/><stop offset="1" stop-color="#4fd6e8" stop-opacity="0"/></linearGradient>${G("h2", "#53616d", "#161d24")}</defs><path d="M34 122 6 38h108L86 122z" fill="url(#h1)"/><image href="character/start.webp" x="-16" y="26" width="152" height="95"/><ellipse cx="60" cy="124" rx="38" ry="9" fill="#0a0f14"/><ellipse cx="60" cy="121" rx="34" ry="7" fill="#4fd6e8"/><path d="M22 124v7c0 12 76 12 76 0v-7c0 11-76 11-76 0z" fill="url(#h2)"/></svg>`; return d; };
-let oda = 0;
+const SAHNE = { "room-system": "system", "room-study": "study", "room-extra": "extra" };
+const NOKTA = { holo: "projector", kamera: "webcam", dosya: "detective", kale: "castle", defter: "recorder", kitap: "books" };
+let noktalar = [], oda = 0;
+fetch("lab/hotspots.json").then(x => x.json()).then(x => { noktalar = x; labEkrani(); }).catch(() => {});
 const odalar = () => moduller.list("lab");
+// Ana ekrandaki AGNOS her masanın projektöründe de durur; oda yeniden çizilse de aynı figür kalır
+const holoYer = { system: [50.4, 50.6], study: [77, 54.1], extra: [50.1, 50.9] }, holoVar = new Map();
+function holoKur(id, sh) {
+  if (!holoVar.has(id)) {
+    const b = e("button", { type: "button", cls: "holo", "aria-label": "AGNOS'a iş ver", onclick: () => $("mesaj").focus() }), k = e("div"); b.append(k);
+    b.style.left = holoYer[sh][0] + "%"; b.style.top = holoYer[sh][1] + "%"; holoVar.set(id, b); figurler.push(mountCharacter(k, { size: 360 }));
+  }
+  return holoVar.get(id);
+}
+// Kamera nesneye yaklaşır, sonra bilgisi açılır; kapanınca geri çekilir
+function yaklas(kat, n, sonra) {
+  const o = kat.parentElement, W = o.clientWidth, H = o.clientHeight, k = 2.1, x = kat.offsetWidth * (n.x + n.w / 2) / 100 - kat.offsetWidth / 2, y = kat.offsetHeight * (n.y + n.h / 2) / 100 - kat.offsetHeight / 2;
+  const sx = Math.max(-(kat.offsetWidth * k - W) / 2, Math.min((kat.offsetWidth * k - W) / 2, -x * k)), sy = Math.max(-(kat.offsetHeight * k - H) / 2, Math.min((kat.offsetHeight * k - H) / 2, -y * k - H * .22));
+  kat.style.transition = "transform .5s cubic-bezier(.3,.8,.3,1)"; kat.style.transform = `translate(calc(-50% + ${sx}px),calc(-50% + ${sy}px)) scale(${k})`; o.classList.add("yakin");
+  setTimeout(sonra, 300); sayfa.addEventListener("close", () => { kat.style.transform = ""; o.classList.remove("yakin"); setTimeout(() => kat.style.transition = "", 520); }, { once: true });
+}
 function labEkrani() {
-  const k = $("odalar"), kayma = k.scrollLeft, L = odalar();
+  const k = $("odalar"); if (sayfa.open && k.querySelector(".yakin")) return;
+  const kayma = k.scrollLeft, L = odalar();
   k.replaceChildren(...L.map((o, i) => {
-    const isler = (veri?.lab || []).filter(x => x.oda === o.id), s = e("div", { cls: "oda" }, e("div", { cls: "duvar" }), e("div", { cls: "isik" }), e("div", { cls: "masa" }), e("h1", { textContent: o.title }));
-    const notlar = gonderilen.filter(g => g.oda === o.id).slice(0, 4);
-    if (notlar.length) s.append(e("div", { cls: "pano" }, ...notlar.map((g, j) => { const b = e("button", { type: "button", cls: "kagit", onclick: () => gonderilenAc(g) }, g.baslik.slice(0, 60), e("small", { textContent: g.bitti ? "Bitti" : "Sürüyor" })); b.style.setProperty("--r", [-2, 1.6, -1, 2.2][j] + "deg"); return b; })));
-    const yerler = { 1: [50], 2: [28, 72], 3: [24, 74, 50], 4: [24, 74, 34, 68] }[Math.min(isler.length, 4)] || [];
-    isler.slice(0, 4).forEach((x, j) => { const b = e("button", { type: "button", cls: "esya" + (j > 1 ? " arka" : ""), onclick: () => isAc(x) }, x.tur === "holo" ? holo() : esyaSvg(x.tur), e("span", { textContent: x.ad })); b.style.left = yerler[j] + "%"; if (j > 1) b.style.zIndex = 0; else b.style.zIndex = 1; s.append(b); });
-    if (!isler.length) { const b = e("button", { type: "button", cls: "esya", onclick: () => { $("mesaj").focus(); } }, esyaSvg(o.id === "room-study" ? "kitap" : "defter"), e("span", { textContent: anahtar ? "Buradan iş ver" : "Boş masa" })); b.style.left = "50%"; s.append(b); }
-    return s;
+    const sh = SAHNE[o.id] || "system", isler = (veri?.lab || []).filter(x => x.oda === o.id), acikta = [];
+    const kat = e("div", { cls: "kat" }, e("img", { src: `lab/${sh}.webp`, alt: "", draggable: false, decoding: "async" }));
+    kat.append(holoKur(o.id, sh));
+    const koy = (n, ad, tik) => { const b = e("button", { type: "button", cls: "nokta", onclick: tik, "aria-label": ad }, e("i"), e("span", { textContent: ad })); b.style.cssText = `left:${n.x + n.w / 2}%;top:${n.y + n.h / 2}%;width:${n.w}%;height:${n.h}%`; kat.append(b); };
+    const bul = t => noktalar.find(n => n.scene === sh && n.id === NOKTA[t]);
+    for (const x of isler) { const n = bul(x.tur); n ? koy(n, x.ad, () => yaklas(kat, n, () => isAc(x))) : acikta.push(x); }
+    if (!isler.length) { const n = noktalar.find(n => n.scene === sh); if (n) koy(n, "İş ver", () => $("mesaj").focus()); }
+    const kagitlar = [...gonderilen.filter(g => g.oda === o.id).map(g => [g.baslik.slice(0, 48), g.bitti ? "Bitti" : "Sürüyor", () => gonderilenAc(g)]), ...acikta.map(x => [x.ad, x.durum, () => isAc(x)])].slice(0, 3);
+    return e("div", { cls: "oda" }, kat, e("h1", { textContent: o.title }), kagitlar.length ? e("div", { cls: "pano" }, ...kagitlar.map(([a, b, t], j) => { const n = e("button", { type: "button", cls: "kagit", onclick: t }, a, e("small", { textContent: b })); n.style.setProperty("--r", [-2, 1.6, -1][j] + "deg"); return n; })) : null);
   }));
   k.scrollLeft = kayma; oda = Math.min(oda, L.length - 1); nokta(); paralaks();
 }
@@ -234,14 +252,14 @@ function serit() {
   s.onclick = () => { cevapli = null; gonderilenAc(g); serit(); };
 }
 const akit = () => { $("sahne").classList.add("akin"); setTimeout(() => $("sahne").classList.remove("akin"), 2600); };
-function izle(g) { api.cevapBekle(g.no).then(d => { if (!d) return; Object.assign(g, { bitti: true, cevap: d.cevap, model: d.model }); cevapli = g; kaydet(); hepsi(); akit(); }).catch(() => {}); }
+function izle(g) { api.cevapBekle(g.no).then(d => { if (!d) return; Object.assign(g, { bitti: true, cevap: d.cevap, model: d.model }); cevapli = g; kaydet(); hepsi(); akit(); hal("done", 2600); }).catch(() => {}); }
 $("komut").onsubmit = async x => {
   x.preventDefault(); const m = $("mesaj").value.trim(); if (!m) return; if (!anahtar) return baglan();
   // Anında tepki: klavye iner, yazı baloncuk olup Görevler simgesine uçar; ağ arkada çalışır
   const lab = SAYFALAR[sayfaNo][0] === "lab", oid = lab ? odalar()[oda]?.id : null, yer = baglam();
   $("mesaj").value = ""; boy(); $("mesaj").blur(); navigator.vibrate?.(8); ucur(m);
   const g = { no: 0, baslik: m.split("\n")[0].slice(0, 80), url: "", zaman: new Date().toISOString(), oda: oid };
-  gonderilen.unshift(g); cevapli = null; hepsi(); akit();
+  gonderilen.unshift(g); cevapli = null; hepsi(); akit(); hal("orb", 1900);
   try { Object.assign(g, await api.gorevVer(m, yer)); kaydet(); hepsi(); izle(g); }
   catch (h) { gonderilen = gonderilen.filter(y => y !== g); hepsi(); if (!$("mesaj").value) $("mesaj").value = m; boy(); bildir(h.message + ". Yazdığın duruyor."); }
 };
@@ -274,8 +292,8 @@ const OZET = {
   tasks: () => { const g = veri?.gorevler; if (!g) return "Bağlanınca görevleri sayarım"; const b = g.filter(x => /tamam|hazır/i.test(x.durum)).length; return `${g.length} görevin ${b} tanesi bitti`; },
   github: () => { const r = veri?.kosular; if (!r) return "Bağlanınca çalışmalara bakarım"; const k = r.filter(x => kosuRenk(x.durum) === "bozuk").length; return k ? `Son ${r.length} çalışmada ${k} hata var` : `Son ${r.length} çalışmada hata yok`; },
   ai: () => { const n = veri?.dugumler?.reduce((t, d) => t + (d.modeller?.length || 0), 0); return n == null ? "Bağlanınca modelleri sayarım" : `Şu an ${n} ücretsiz model açık`; } };
-for (const [id, t] of [["tasks", "gorev"], ["github", "github"], ["ai", "ai"]]) { const b = e("button", { type: "button", cls: "maskot", "aria-label": "Özet söyle" }, maskot(t)); b.onclick = () => { bildir(OZET[id]()); b.firstChild.animate([{ transform: "none" }, { transform: "translateY(-9px) rotate(-5deg)" }, { transform: "none" }], { duration: 420, easing: "ease-out" }); }; document.querySelector(`#${id} header`).append(b); }
-function hepsi() { anaEkran(); gorevEkrani(); githubEkrani(); aiEkrani(); labEkrani(); serit(); }
+for (const id of ["tasks", "github", "ai"]) { const b = e("button", { type: "button", cls: "maskot", "aria-label": "Özet söyle" }, e("img", { src: "character/start.webp", alt: "", draggable: false })); b.onclick = () => { bildir(OZET[id]()); b.firstChild.animate([{ filter: "none" }, { filter: "brightness(1.9)" }, { filter: "none" }], { duration: 520, easing: "ease-out" }); }; document.querySelector(`#${id} header`).append(b); }
+function hepsi() { anaEkran(); gorevEkrani(); githubEkrani(); aiEkrani(); labEkrani(); serit(); halAyarla(); }
 new ResizeObserver(() => { devre(); ray.scrollLeft = sayfaNo * ray.clientWidth; }).observe($("sahne"));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) yenile(true); });
 setInterval(() => { if (!document.hidden) yenile(true); }, 120000);
