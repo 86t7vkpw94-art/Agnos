@@ -96,7 +96,7 @@ async function logoResim(id) {
   return new Promise((o, x) => { const i = new Image(), u = URL.createObjectURL(new Blob([t], { type: "image/svg+xml" })); i.onload = () => { o(i); setTimeout(() => URL.revokeObjectURL(u), 500); }; i.onerror = x; i.src = u; });
 }
 async function cekirdekAc() {
-  try { const m = await import("./cekirdek.js?v=11"); atolyeAc(m); cek = m.cekirdekKur($("cekirdek"), { yardimci: YARDIMCI, gecis: GECIS, ana: ANA, logo: logoResim }); cekBoy(); anaEkran(); cekHazir = true; cek.uyandir(); cekNobet(); }
+  try { const m = await import("./cekirdek.js?v=12"); atolyeAc(m); cek = m.cekirdekKur($("cekirdek"), { yardimci: YARDIMCI, gecis: GECIS, ana: ANA, logo: logoResim }); cekBoy(); anaEkran(); cekHazir = true; cek.uyandir(); cekNobet(); }
   catch (x) { console.warn(x); $("home").classList.add("duz"); anaEkran(); }
   $("acilis").classList.add("git"); setTimeout(() => $("acilis").remove(), 700);
 }
@@ -235,29 +235,44 @@ $("mesaj").addEventListener("focus", halAyarla); $("mesaj").addEventListener("bl
 
 /* ---------- laboratuvar ---------- */
 const SAHNE = { "room-system": "system", "room-study": "study", "room-extra": "extra" };
-const NOKTA = { holo: "projector", kamera: "webcam", dosya: "detective", kale: "castle", defter: "recorder", kitap: "books" };
-let noktalar = [], oda = 0;
-fetch("lab/hotspots.json").then(x => x.json()).then(x => { noktalar = x; labEkrani(); }).catch(() => {});
-// Tahta çizimleri işe göre seçilir: önce o odadaki işlerin sözleri, sonra güne göre değişen karışım. Yapay zekâ harcamaz.
+let oda = 0;
+const odalar = () => moduller.list("lab");
+/* Oda her açılışta parçalardan kurulur: boş masa + işe göre seçilen eşyalar + kâğıtlardaki çizimler.
+   Seçim işin sözlerine ve güne bakar; yapay zekâ kullanmaz, hak harcamaz. */
 let cizimler = null; fetch("lab/cizimler.json").then(x => x.json()).then(x => { cizimler = x; labEkrani(); }).catch(() => {});
-const TAHTA = {"system":[[44.36,33.0,8.34],[67.5,34,9.5],[79.5,30.5,8.5],[79.0,38.5,8],[55.94,30.06,4.56],[56.45,35.09,4.64],[49.1,40.47,2.83],[57.01,39.94,4.25]],"study":[[43.25,32.5,10.12],[68.5,33.5,9.5],[78.5,30.5,8.5],[74,39.5,8.5],[56.41,29.94,4.56],[56.5,34.88,4.56],[48.46,39.62,3.07],[57.56,40.35,6.13]],"extra":[[70.5,32.5,10],[80.5,31,8],[79.5,37.3,7],[59.87,40.88,3.62],[64.27,43.76,3.3]]};
+const ESYA = { // genişlik (% resim), en/boy, yatık mı, sözler
+  projector: [14, 2.73], "crt-tv": [16, 1.03], castle: [18, 1.15], "tape-recorder": [12, 1.19], webcam: [8.5, .77], "hand-glove": [9, .67, 1, "el hareket eldiven"], "circuit-board": [12, 1.4, 1, "devre sistem çip motor agnos kod"], "core-sphere-model": [9.5, .74, 0, "küre çekirdek agnos mobil arayüz"],
+  prism: [11, 1.16, 0, "ışık optik prizma kırılma fizik"], pulley: [10, .68, 0, "kuvvet makara iş enerji fizik vektör tork"], "open-book": [16, 1.58, 0, "ders konu kitap tyt ayt"], flask: [7.5, .66, 0, "kimya çözelti asit mol gaz"], globe: [9.5, .72, 0, "coğrafya harita dünya"], calculator: [7, .56, 1, "matematik türev integral hesap fonksiyon"],
+  polaroids: [12, 1.11, 1, "fotoğraf dosya delil büro"], dice: [7, 1.35, 0, "oyun savaş zar"], "game-controller": [11, 1.47, 0, "oyun"], phone: [6, .61, 1, "telefon uygulama mobil fotoğraf"], "film-camera": [10, 1.49, 0, "kamera sahne çekim"], "toy-car": [11, 1.58, 0, "araba audi egea escort"], notebook: [10, 1.09, 0, "not plan yazı"] };
+const TUR = { holo: "projector", kamera: "webcam", dosya: "crt-tv", kale: "castle", defter: "tape-recorder", kitap: "open-book" };
+const MASA = { system: { on: 55, arka: 52.4, sabit: ["projector"], dolgu: ["circuit-board", "hand-glove", "core-sphere-model", "phone", "notebook", "film-camera"] }, study: { on: 56.6, arka: 53, sabit: ["open-book"], dolgu: ["prism", "flask", "globe", "pulley", "calculator", "notebook"] }, extra: { on: 57.6, arka: 53.4, sabit: [], dolgu: ["dice", "toy-car", "film-camera", "polaroids", "game-controller", "notebook"] } };
+const KAGIT = [[25.5, 32.5, 12.5], [39.5, 30.6, 10.5], [52.5, 32.8, 11.5], [39.8, 40.4, 9]], BEYAZ = { system: [[69, 32, 9.5], [79.5, 30.2, 8], [77.8, 39.6, 9]], study: [[69, 32, 9.5], [78.5, 30.2, 7.5], [76.6, 40, 9]], extra: [[70.5, 32, 9.5], [80.5, 30.5, 7.5], [77, 38.6, 7.5]] };
 const TAKIM = { system: ["chip", "sphere-cables", "phone-ui", "hand", "flowchart", "gear", "sound-wave", "key"], study: ["forces", "lens", "graph", "cell", "atom", "sound-wave", "clock", "map"], extra: ["castle", "clue-web", "camera-angles", "eye", "map", "car", "key", "clock"] };
 const EKSOZ = { "sphere-cables": ["agnos", "mobil"], "camera-angles": ["yarık", "sahne"], "clue-web": ["dosya", "büro", "dedektif"], castle: ["savaş"], graph: ["türev", "fonksiyon", "matematik", "integral"], forces: ["dinamik", "vektör", "tork"], atom: ["mol", "periyodik"], cell: ["mitoz", "dna", "canlı"], "phone-ui": ["uygulama"], lens: ["prizma", "ışık"], flowchart: ["test", "plan"] };
-function tahta(sh, sozler) {
-  if (!cizimler) return []; const m = sozler.join(" ").toLocaleLowerCase("tr"), gun = new Date().toDateString() + sozler.length; let h = 7; for (const c of gun + sh) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const puan = k => [...cizimler[k].t, ...(EKSOZ[k] || [])].filter(t => t.length > 2 && m.includes(t)).length * 10 + (TAKIM[sh].includes(k) ? 5 : 0) + ((h = (h * 1103515245 + 12345) >>> 0) % 997) / 250;
-  const sira = Object.keys(cizimler).map(k => [k, puan(k)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-  return TAHTA[sh].map(([x, y, w], i) => { const d = e("div", { cls: "cizim" }); d.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${cizimler[sira[i]].i}</svg>`; d.style.cssText = `left:${x}%;top:${y}%;width:${w}%;rotate:${((h >> i) % 7 - 3) * .7}deg`; return d; });
+const zar = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296; };
+const sirala = (ids, sozler, puan, r) => { const m = sozler.join(" ").toLocaleLowerCase("tr"); return ids.map(k => [k, puan(k).filter(t => t.length > 2 && m.includes(t)).length * 3 + r()]).sort((a, b) => b[1] - a[1]).map(x => x[0]); };
+function odaKur(kat, sh, isler, sozler, ekle) {
+  const M = MASA[sh], r = zar(new Date().toDateString() + sh + sozler.length), kullan = new Set(), yer = {};
+  if (cizimler) { const sira = sirala(TAKIM[sh], sozler, k => [...cizimler[k].t, ...(EKSOZ[k] || [])], r), hepsiC = [...sira, ...Object.keys(cizimler).filter(k => !sira.includes(k))], svg = k => `<svg viewBox="0 0 100 100" aria-hidden="true">${cizimler[k].i}</svg>`;
+    const adet = 2 + (r() * 2.99 | 0); KAGIT.slice(0, adet).forEach(([x, y, w], i) => { const d = e("div", { cls: "kagitC" }); d.innerHTML = svg(hepsiC[i + 3]); d.style.cssText = `left:${x}%;top:${y}%;width:${w}%;rotate:${(r() * 6 - 3).toFixed(1)}deg`; kat.append(d); });
+    BEYAZ[sh].forEach(([x, y, w], i) => { const d = e("div", { cls: "cizim" }); d.innerHTML = svg(hepsiC[i]); d.style.cssText = `left:${x}%;top:${y}%;width:${w}%;rotate:${(r() * 8 - 4).toFixed(1)}deg`; kat.append(d); }); }
+  const koy = (ad, x, y, z) => { const [w, o, yatik] = ESYA[ad], d = e("div", { cls: "esyaR" + (yatik ? " yatik" : "") + (ad === "projector" ? " proj" : "") }, e("img", { src: `lab/esya/${ad}.webp`, alt: "", draggable: false, decoding: "async" })); d.style.cssText = `left:${x}%;top:${y}%;width:${w}%;z-index:${z}`; if (ad === "crt-tv") d.append(e("div", { cls: "tvEkran" })); kat.append(d); kullan.add(ad); const h = w / o * (1170 / 1700) * (yatik ? .55 : 1); return yer[ad] = { x: x - w / 2, y: y - h, w, h }; };
+  // Önce gerçek işlerin eşyaları, sonra boş kalan yerlere günün eşyaları
+  const xler = sh === "system" ? [50.4, 71, 29, 81, 19] : sh === "study" ? [28, 48, 64, 78] : [30, 71, 49, 82, 19], dolu = [];
+  const eslesen = isler.map(x => [x, TUR[x.tur] && !kullan.has(TUR[x.tur]) ? TUR[x.tur] : sirala(Object.keys(ESYA), [x.ad, x.aciklama || ""], k => (ESYA[k][3] || "").split(" "), r).find(k => !kullan.has(k) && k !== "projector")]);
+  if (!eslesen.some(([, p]) => p === M.sabit[0]) && M.sabit[0]) eslesen.unshift([null, M.sabit[0]]);
+  eslesen.sort((a, b) => (b[1] === M.sabit[0]) - (a[1] === M.sabit[0]));
+  eslesen.slice(0, xler.length).forEach(([x, p], i) => { const n = koy(p, xler[i], M.arka + (i % 2 ? .5 : 0), 2); dolu.push(i); if (x) ekle(n, x); });
+  const kalan = sirala(M.dolgu.filter(k => !kullan.has(k)), sozler, k => (ESYA[k][3] || "").split(" "), r); let j = 0;
+  xler.forEach((x, i) => { if (!dolu.includes(i) && kalan[j]) koy(kalan[j++], x, M.arka, 2); });
+  if (isler.length < 3) for (const x of sh === "study" ? [40, 70] : [38, 61]) if (kalan[j]) koy(kalan[j++], x + (r() * 3 - 1.5), M.on, 3);
+  return yer;
 }
-const odalar = () => moduller.list("lab");
-// AGNOS her odada başka yerde: projektörde, açık kitabın üstünde, eski televizyonun içinde
-const holoYer = { system: [50.4, 50.6, 29], study: [16.5, 51.6, 19], extra: [20.6, 51.1, 7.7] }, holoVar = new Map();
-function holoKur(id, sh) {
-  if (!holoVar.has(id)) {
-    const b = e("button", { type: "button", cls: "holo", "aria-label": "AGNOS'a iş ver", onclick: () => $("mesaj").focus() }), k = e("div"); b.append(k);
-    b.style.left = holoYer[sh][0] + "%"; b.style.top = holoYer[sh][1] + "%"; b.style.width = holoYer[sh][2] + "%"; b.classList.add(sh); holoVar.set(id, b); figurler.push(mountCharacter(k, { size: 360 }));
-  }
-  return holoVar.get(id);
+// AGNOS her odada başka yerde: projektörün üstünde, açık kitabın sayfasında, kalenin kulesinde
+const holoVar = new Map(), HOLO = { system: ["projector", .5, .35, 29], study: ["open-book", .5, .3, 19], extra: ["castle", .74, .06, 13] };
+function holoKur(id, sh, yer) {
+  if (!holoVar.has(id)) { const b = e("button", { type: "button", cls: "holo " + sh, "aria-label": "AGNOS'a iş ver", onclick: () => $("mesaj").focus() }), k = e("div"); b.append(k); holoVar.set(id, b); figurler.push(mountCharacter(k, { size: 360 })); }
+  const b = holoVar.get(id), [ad, ox, oy, w] = HOLO[sh], n = yer[ad] || Object.values(yer)[0]; if (n) b.style.cssText = `left:${n.x + n.w * ox}%;top:${n.y + n.h * oy}%;width:${w}%`; return b;
 }
 // Kamera nesneye yaklaşır, sonra bilgisi açılır; kapanınca geri çekilir
 function yaklas(kat, n, sonra) {
@@ -270,13 +285,11 @@ function labEkrani() {
   const k = $("odalar"); if (sayfa.open && k.querySelector(".yakin")) return;
   const kayma = k.scrollLeft, L = odalar();
   k.replaceChildren(...L.map((o, i) => {
-    const sh = SAHNE[o.id] || "system", isler = (veri?.lab || []).filter(x => x.oda === o.id), acikta = [];
+    const sh = SAHNE[o.id] || ["system", "study", "extra"][i % 3], isler = (veri?.lab || []).filter(x => x.oda === o.id), acikta = [];
     const kat = e("div", { cls: "kat" }, e("img", { src: `lab/${sh}.webp`, alt: "", draggable: false, decoding: "async" }));
-    kat.append(...tahta(sh, [o.title, ...isler.map(x => x.ad + " " + (x.aciklama || "")), ...gonderilen.filter(g => g.oda === o.id).map(g => g.baslik), ...(sh === "system" ? (veri?.gorevler || []).slice(0, 5).map(g => g.baslik) : [])]), holoKur(o.id, sh));
-    const koy = (n, ad, tik) => { const b = e("button", { type: "button", cls: "nokta", onclick: tik, "aria-label": ad }, e("i"), e("span", { textContent: ad })); b.style.cssText = `left:${n.x + n.w / 2}%;top:${n.y + n.h / 2}%;width:${n.w}%;height:${n.h}%`; kat.append(b); };
-    const bul = t => noktalar.find(n => n.scene === sh && n.id === NOKTA[t]);
-    for (const x of isler) { const n = bul(x.tur); n ? koy(n, x.ad, () => yaklas(kat, n, () => isAc(x))) : acikta.push(x); }
-    if (!isler.length) { const n = noktalar.find(n => n.scene === sh); if (n) koy(n, "İş ver", () => $("mesaj").focus()); }
+    const koy = (n, ad, tik) => { const b = e("button", { type: "button", cls: "nokta", onclick: tik, "aria-label": ad }, e("i"), e("span", { textContent: ad })); b.style.cssText = `left:${n.x + n.w / 2}%;top:${n.y + n.h * .62}%;width:${n.w}%;height:${n.h}%`; kat.append(b); };
+    const sozler = [o.title, ...isler.map(x => x.ad + " " + (x.aciklama || "")), ...gonderilen.filter(g => g.oda === o.id).map(g => g.baslik), ...(sh === "system" ? (veri?.gorevler || []).slice(0, 5).map(g => g.baslik) : [])];
+    const yer = odaKur(kat, sh, isler, sozler, (n, x) => koy(n, x.ad, () => yaklas(kat, n, () => isAc(x)))); kat.append(holoKur(o.id, sh, yer));
     const kagitlar = [...gonderilen.filter(g => g.oda === o.id).map(g => [g.baslik.slice(0, 48), g.bitti ? "Bitti" : "Sürüyor", () => gonderilenAc(g)]), ...acikta.map(x => [x.ad, x.durum, () => isAc(x)])].slice(0, 3);
     return e("div", { cls: "oda" }, kat, e("h1", { textContent: o.title }), kagitlar.length ? e("div", { cls: "pano" }, ...kagitlar.map(([a, b, t], j) => { const n = e("button", { type: "button", cls: "kagit", onclick: t }, a, e("small", { textContent: b })); n.style.setProperty("--r", [-2, 1.6, -1][j] + "deg"); return n; })) : null);
   }));
