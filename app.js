@@ -63,7 +63,7 @@ async function yenile(sessiz) {
 
 /* ---------- alttan açılan sayfa ---------- */
 const sayfa = $("sayfa");
-function ac(...ic) { $("sayfaIc").replaceChildren(...ic); if (!sayfa.open) sayfa.showModal(); sayfa.scrollTop = 0; setTimeout(cekNobet, 900); }
+function ac(...ic) { $("sayfaIc").replaceChildren(...ic); if (!sayfa.open) sayfa.showModal(); duzen(); sayfa.scrollTop = 0; setTimeout(cekNobet, 900); }
 const kapat = () => sayfa.close();
 sayfa.addEventListener("click", x => { if (x.target === sayfa) kapat(); });
 { let y0 = null; const t = sayfa; t.addEventListener("touchstart", x => y0 = t.scrollTop <= 0 ? x.touches[0].clientY : null, { passive: true });
@@ -96,12 +96,12 @@ async function logoResim(id) {
   return new Promise((o, x) => { const i = new Image(), u = URL.createObjectURL(new Blob([t], { type: "image/svg+xml" })); i.onload = () => { o(i); setTimeout(() => URL.revokeObjectURL(u), 500); }; i.onerror = x; i.src = u; });
 }
 async function cekirdekAc() {
-  try { const m = await import("./cekirdek.js?v=10"); atolyeAc(m); cek = m.cekirdekKur($("cekirdek"), { yardimci: YARDIMCI, gecis: GECIS, ana: ANA, logo: logoResim }); cekBoy(); anaEkran(); cekHazir = true; cek.uyandir(); cekNobet(); }
+  try { const m = await import("./cekirdek.js?v=11"); atolyeAc(m); cek = m.cekirdekKur($("cekirdek"), { yardimci: YARDIMCI, gecis: GECIS, ana: ANA, logo: logoResim }); cekBoy(); anaEkran(); cekHazir = true; cek.uyandir(); cekNobet(); }
   catch (x) { console.warn(x); $("home").classList.add("duz"); anaEkran(); }
   $("acilis").classList.add("git"); setTimeout(() => $("acilis").remove(), 700);
 }
 const px = v => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) || 0;
-function cekBoy() { if (!cek || document.body.classList.contains("yaziyor")) return; const h = $("home"); cek.boyut(h.clientWidth, h.clientHeight, $("olcu").offsetHeight, 54 + $("rulet").offsetHeight + 22 + $("olcu2").offsetHeight); yerlestir(); }
+function cekBoy() { if (!cek) return; const h = $("home"), yaz = document.body.classList.contains("yaziyor"); cek.boyut(h.clientWidth, h.clientHeight, $("olcu").offsetHeight, yaz ? document.querySelector("footer").offsetHeight : 54 + $("rulet").offsetHeight + 31 + $("olcu2").offsetHeight); yerlestir(); }
 function atolyeAc(m) {
   try { atolye = m.iscilerKur($("atolye"), { kimler: ISCI, logo: logoResim }); } catch { return $("atolyeKutu").remove(); }
   new ResizeObserver(() => { const k = $("atolyeKutu"); atolye.boyut(k.clientWidth, k.clientHeight); $("atolyeDokun").replaceChildren(...atolye.yerler().map(([id, x, y]) => { const b = e("button", { type: "button", "aria-label": AI[id][0], onclick: () => dugumAc(id) }); b.style.cssText = `left:${x}px;top:${y}px`; return b; })); }).observe($("atolyeKutu")); atolyeCiz();
@@ -114,7 +114,7 @@ function atolyeCiz() {
 const atolyeNobet = () => atolye?.ac(!document.hidden && sayfaNo === 1 && !sayfa.open && $("tasks").scrollTop < 260);
 $("tasks").addEventListener("scroll", () => atolyeNobet(), { passive: true });
 const cekNobet = () => { atolyeNobet(); cekAc(); }, cekAc = () => cek?.ac(!document.hidden && sayfaNo === 0 && !sayfa.open);
-function yerlestir() { const y = cek.yerler(); $("dugumler").childNodes.forEach(b => { const p = y[b.dataset.id]; if (p) b.style.cssText = `left:${p[0]}px;top:${p[1]}px;width:${p[2] * 2}px;height:${p[2] * 2}px`; }); }
+function yerlestir() { const y = cek.yerler(); $("dugumler").childNodes.forEach(b => { const p = y[b.dataset.id]; if (p) b.style.cssText = `left:${p[0]}px;top:${p[1]}px;width:${p[2] * 2}px;height:${p[2] * 2}px`; b.hidden = !p; }); }
 function anaEkran() {
   const kutu = $("dugumler"), duz = !cek;
   kutu.replaceChildren(...["kure", ...ANA, ...YARDIMCI, ...GECIS].map(id => { const kure = id === "kure", d = dugum(id); const b = e("button", { type: "button", cls: "dokunma " + (kure ? "kure" : RENK[d.saglik] || "yok"), "aria-label": kure ? "Sistem sayfasını aç" : `${AI[id][0]}, ${ROLSOZ[ROL[id]]}: ${SOZ[d.saglik]}`, onclick: () => kure ? git(4) : dugumAc(id) }, duz && !kure ? AI[id][1]() : null); b.dataset.id = id; return b; }));
@@ -335,12 +335,21 @@ $("komut").onsubmit = async x => {
   catch (h) { gonderilen = gonderilen.filter(y => y !== g); hepsi(); if (!$("mesaj").value) $("mesaj").value = m; if (f) fotoKoy(f); boy(); bildir(h.message + ". Yazdığın duruyor."); }
 };
 /* Klavye açılınca içerik daralır, sekmeler çekilir */
-// iPhone uygulama kipinde ekran boyu durum çubuğu kadar kısa bildiriliyor; farkı ekle
-function tamBoy() { const uyg = navigator.standalone || matchMedia("(display-mode:standalone)").matches, f = screen.height - innerHeight; document.documentElement.style.setProperty("--ek", (uyg && innerHeight > innerWidth && f > 0 && f < 80 ? f : 0) + "px"); }
-tamBoy(); addEventListener("resize", tamBoy); addEventListener("orientationchange", () => setTimeout(tamBoy, 300));
-const vv = window.visualViewport; let tam = innerHeight;
-function klavye() { if (!vv) return; tam = Math.max(tam, innerHeight); const acik = tam - vv.height > 140 && document.activeElement === $("mesaj"); document.body.classList.toggle("yaziyor", acik); document.body.style.height = acik ? vv.height + "px" : ""; if (acik) scrollTo(0, 0); }
-vv?.addEventListener("resize", klavye); $("mesaj").addEventListener("blur", () => setTimeout(klavye, 60)); addEventListener("orientationchange", () => { tam = 0; });
+/* ---------- telefona göre düzen: ekran gerçekten ölçülür, CSS yalnız --B kullanır ----------
+   iPhone uygulama kipi innerHeight'ı bazen durum çubuğu kadar kısa verir; orada doğru değer ekranın kendi boyudur.
+   Klavye açıkken görünen alan ölçülür, sahne o alana göre yeniden kurulur (ezilmez). */
+const vv = window.visualViewport;
+function tamYukseklik() {
+  const yatay = innerWidth > innerHeight && Math.abs(innerWidth - Math.max(screen.width, screen.height)) < 2, en = yatay ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height), boy = yatay ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+  return navigator.standalone === true && Math.abs(innerWidth - en) < 2 ? boy : innerHeight;
+}
+function duzen() {
+  const H = tamYukseklik(), yaz = /INPUT|TEXTAREA/.test(document.activeElement?.tagName || ""), acik = yaz && vv && vv.scale < 1.05 && H - vv.height > 140, B = Math.round(acik ? vv.height : H);
+  document.body.classList.toggle("yaziyor", !!acik); const kok = document.documentElement.style; if (kok.getPropertyValue("--B") !== B + "px") kok.setProperty("--B", B + "px");
+  if (acik || scrollY) scrollTo(0, 0); if (sayfa.open) sayfa.style.top = Math.max(0, B - sayfa.offsetHeight) + "px";
+}
+duzen(); vv?.addEventListener("resize", duzen); addEventListener("resize", duzen); addEventListener("orientationchange", () => setTimeout(duzen, 250)); addEventListener("pageshow", duzen);
+document.addEventListener("focusin", () => setTimeout(duzen, 60)); document.addEventListener("focusout", () => setTimeout(duzen, 60)); setTimeout(duzen, 400); new ResizeObserver(duzen).observe(sayfa);
 ray.addEventListener("pointerdown", () => { if (document.activeElement === $("mesaj")) $("mesaj").blur(); });
 
 /* ---------- çark ve kaydırma: beş bölüm sonsuz döner ---------- */
@@ -380,7 +389,7 @@ addEventListener("keydown", x => { if (sayfa.open || /INPUT|TEXTAREA/.test(docum
 
 function hepsi() { anaEkran(); gorevEkrani(); atolyeCiz(); githubEkrani(); kullanimEkrani(); sistemEkrani(); labEkrani(); serit(); halAyarla(); }
 new ResizeObserver(() => { sayfaya(sayfaNo); carkCiz(sayfaNo); cekBoy(); yollar(); }).observe($("home"));
-new ResizeObserver(() => document.documentElement.style.setProperty("--alt", document.querySelector("footer").offsetHeight + "px")).observe(document.querySelector("footer"));
+new ResizeObserver(() => { document.documentElement.style.setProperty("--alt", document.querySelector("footer").offsetHeight + "px"); if (document.body.classList.contains("yaziyor")) cekBoy(); }).observe(document.querySelector("footer"));
 $("kontrolEt").onclick = kontrol; sayfa.addEventListener("close", () => cekNobet());
 document.addEventListener("visibilitychange", () => { cekNobet(); if (!document.hidden) { yenile(true); if (sayfaNo === 4 && !kartAnim) kartAnim = requestAnimationFrame(akim); } });
 setInterval(() => { if (!document.hidden) yenile(true); }, 120000);
