@@ -281,4 +281,4 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) yeni
 setInterval(() => { if (!document.hidden) yenile(true); }, 120000);
 hepsi(); hazirCiz(); secCiz(); carkCiz(0); yenile(true); gonderilen.filter(g => !g.bitti).forEach(izle);
 setTimeout(() => $("acilis").className = "git", 500); setTimeout(() => $("acilis").remove(), 1100);
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") { const eski = navigator.serviceWorker.controller; navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {}); let bir; navigator.serviceWorker.addEventListener("controllerchange", () => { if (eski && !bir && !sayfa.open && !$("mesaj").value) { bir = 1; location.reload(); } }); }
