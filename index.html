@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AGNOS</title>
+<meta name="theme-color" content="#05090f">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AGNOS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="acilis" aria-hidden="true"><img src="icon-512.png" alt=""></div>
+
+<main id="ekranlar">
+  <section id="home" class="ekran" aria-label="Ana ekran">
+    <div id="sahne">
+      <svg id="devre" aria-hidden="true"></svg>
+      <div class="zemin" aria-hidden="true"></div>
+      <div id="karakter"><img src="character/start.webp" alt="AGNOS" width="600" height="375"></div>
+      <div id="dugumler"></div>
+    </div>
+    <button id="ozet" type="button"><strong></strong><small></small></button>
+  </section>
+  <section id="tasks" class="ekran kay" aria-label="Görevler"><header><h1>Görevler</h1></header><div id="gorevler"></div></section>
+  <section id="github" class="ekran kay" aria-label="GitHub"><header><h1>GitHub</h1></header><div id="kosular"></div></section>
+  <section id="ai" class="ekran kay" aria-label="Yapay zekâlar"><header><h1>Yapay zekâlar</h1></header><div id="modeller"></div></section>
+  <section id="lab" class="ekran" aria-label="Laboratuvar"><div id="odalar"></div><div id="odabar"><div id="odanokta"></div><button id="odaDuzenle" type="button" aria-label="Laboratuvarları düzenle"></button></div></section>
+</main>
+
+<footer>
+  <div id="bildirim" role="status"></div>
+  <form id="komut">
+    <button id="hazirAc" type="button" aria-label="Hazır komutlar" aria-expanded="false"></button>
+    <textarea id="mesaj" rows="1" enterkeyhint="send" aria-label="Komut"></textarea>
+    <button id="gonder" type="submit" aria-label="Gönder" disabled></button>
+  </form>
+  <div id="hazir" hidden></div>
+  <nav id="rulet" aria-label="Bölümler"></nav>
+</footer>
+
+<dialog id="sayfa" class="alt"><div class="tutamac"></div><div id="sayfaIc"></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
