@@ -60,7 +60,7 @@ async function yenile(sessiz) {
   if (!anahtar || yukleniyor) return;
   yukleniyor = true;
   try { const d = await api.durum(); if (!Array.isArray(d?.dugumler)) throw new Error("Durum dosyası okunamadı"); veri = d; hata = null; depo.koy("durum", JSON.stringify(d)); }
-  catch (x) { hata = x.message; if (!sessiz) bildir(hata); if (x.tur === "anahtar") baglan(hata); }
+  catch (x) { hata = x.message; if (!sessiz) bildir(hata); if (x.tur === "anahtar" || x.tur === "yetki") { if (!sayfa.open) baglan(hata); } }
   yukleniyor = false; hepsi();
 }
 
@@ -81,8 +81,10 @@ function baglan(mesaj) {
     e("label", { htmlFor: "anahtar", textContent: "Erişim anahtarı" }), g, e("button", { cls: "dugme", textContent: "Bağlan" }),
     link("Anahtar oluştur", "https://github.com/settings/personal-access-tokens/new", true),
     e("p", { cls: "soluk", textContent: "Sadece aliabi-beyin deposunu seç. İzinler: Contents (okuma), Issues (okuma ve yazma)." }),
-    anahtar ? e("button", { type: "button", cls: "dugme ikinci", textContent: "Bağlantıyı kes", onclick() { anahtar = ""; veri = null; gonderilen = []; ["anahtar", "durum", "gonderilen"].forEach(k => depo.koy(k, null)); kapat(); hepsi(); } }) : null);
-  f.onsubmit = x => { x.preventDefault(); anahtar = g.value.trim(); if (!anahtar) return; depo.koy("anahtar", anahtar); kapat(); hepsi(); yenile(); };
+    anahtar ? e("button", { type: "button", cls: "dugme ikinci", textContent: "Aynı anahtarla tekrar dene", onclick() { kapat(); yenile(); } }) : null,
+    anahtar ? link("Anahtarın izinlerini düzelt", "https://github.com/settings/personal-access-tokens", true) : null,
+    anahtar ? e("button", { type: "button", cls: "dugme ikinci", textContent: "Anahtarı sil", onclick() { anahtar = ""; veri = null; hata = null; gonderilen = []; ["anahtar", "durum", "gonderilen"].forEach(k => depo.koy(k, null)); kapat(); hepsi(); } }) : null);
+  f.onsubmit = x => { x.preventDefault(); anahtar = g.value.replace(/\s/g, ""); if (!anahtar) return; hata = null; depo.koy("anahtar", anahtar); kapat(); hepsi(); yenile(); };
   ac(f);
 }
 
@@ -96,10 +98,10 @@ function anaEkran() {
   });
   yer(SOL, "44px"); yer(SAG, "calc(100% - 44px)"); devre();
   const o = $("ozet"), sorun = (veri?.dugumler || []).filter(d => d.saglik === "zor" || d.saglik === "bozuk"), say = (veri?.gorevler || []).filter(g => /açık|bekliyor|sürüyor|işleniyor/i.test(g.durum)).length;
-  const [a, b] = !anahtar ? ["Bağlı değil", "Bağlanmak için dokun"] : !veri ? [hata || "Bağlanıyor…", hata ? "Tekrar denemek için dokun" : ""]
+  const [a, b] = !anahtar ? ["Bağlı değil", "Bağlanmak için dokun"] : !veri ? [hata || "Bağlanıyor…", hata ? "Düzeltmek için dokun" : ""]
     : [sorun.length ? sorun.map(d => AI[d.id][0]).join(", ") + (sorun.some(d => d.saglik === "bozuk") ? " çalışmıyor" : " zorlanıyor") : "Her şey yolunda", (say ? `${say} görev sürüyor, ` : "") + (hata ? "bağlantı yok, bilgi " : "bilgi ") + tarih(veri.guncel) + (tarih(veri.guncel) === "şimdi" ? " yenilendi" : " önce yenilendi")];
   o.children[0].textContent = a; o.children[1].textContent = b && b[0].toLocaleUpperCase("tr") + b.slice(1);
-  o.onclick = () => !anahtar ? baglan() : sorun.length ? dugumAc(sorun[0].id) : yenile();
+  o.onclick = () => !anahtar || (!veri && hata) ? baglan(hata) : sorun.length ? dugumAc(sorun[0].id) : yenile();
 }
 function devre() {
   const s = $("devre"), W = s.clientWidth, H = s.clientHeight; if (!W) return;
@@ -122,11 +124,12 @@ function dugumAc(id) {
   if (d.kredi != null) ic.push(e("p", { cls: "metin", textContent: `Kalan kredi: ${d.kredi}` }));
   const l = { claude: "https://claude.ai", chatgpt: "https://chatgpt.com", jetpost: "https://www.jetpost.com", github: "https://github.com/86t7vkpw94-art/aliabi-beyin", obsidian: "obsidian://open?vault=Aliabi" }[id];
   if (l) ic.push(link(`${AI[id][0]} aç`, l));
+  if (id === "github") ic.push(e("button", { type: "button", cls: "dugme ikinci", textContent: "Anahtarı değiştir", onclick: () => baglan() }));
   ac(...ic);
 }
 
 /* ---------- görevler ---------- */
-const bosluk = m => e("div", { cls: "bos" }, m, !anahtar ? e("button", { cls: "dugme dar", textContent: "Bağlan", onclick: () => baglan() }) : null);
+const bosluk = m => e("div", { cls: "bos" }, m, !anahtar || hata ? e("button", { cls: "dugme dar", textContent: anahtar ? "Anahtarı düzelt" : "Bağlan", onclick: () => baglan(hata) }) : null);
 const iskelet = () => Array.from({ length: 6 }, () => e("div", { cls: "isk" }));
 function satir(simge, renk, ad, alt, sag, tik) { return e("button", { type: "button", cls: "satir", onclick: tik }, e("span", { cls: "rozet " + renk }, simge, renk ? e("b") : null), e("div", {}, e("strong", { textContent: ad }), e("small", { textContent: alt })), sag ? e("time", { textContent: sag }) : null); }
 function gorevEkrani() {
