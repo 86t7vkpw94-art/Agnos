@@ -129,3 +129,14 @@ dialog input{width:100%;font:inherit;color:inherit;background:var(--yuz2);border
 .duz{display:flex;gap:6px;align-items:center;margin-bottom:8px}.duz input{flex:1}.duz button{flex:none;width:42px;height:46px;display:grid;place-items:center;color:var(--sonuk)}.duz button:disabled{opacity:.25}
 @media(min-width:720px){.yz{grid-template-columns:repeat(4,1fr)}.kay{padding-inline:max(20px,calc(50vw - 380px))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#devre path.akim{stroke-dasharray:none;opacity:.7}}
+
+/* Akış ve süren iş */
+#sahne.akin #devre path.akim{animation-duration:.7s;stroke-dasharray:26 60;stroke-width:3}
+#karakter img{transition:filter .5s}#sahne.akin #karakter img{filter:brightness(1.35)}
+#serit{display:flex;align-items:center;gap:11px;width:calc(100% - 28px);margin:8px 14px 0;padding:11px 16px;border-radius:18px;background:var(--yuz);text-align:left;animation:gir .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes gir{from{transform:translateY(56px) scale(.96);opacity:0}}
+#serit i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--zor);animation:at 1.3s ease-in-out infinite}@keyframes at{50%{opacity:.3}}
+#serit span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px}
+#serit time{flex:none;color:var(--sonuk);font-size:14px;font-variant-numeric:tabular-nums}
+#serit.geldi{background:#0f3039}#serit.geldi i{background:var(--iyi);animation:none}#serit.geldi time{color:var(--iyi);font-weight:600}
+a.satir{color:inherit;text-decoration:none}
