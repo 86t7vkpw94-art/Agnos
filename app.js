@@ -79,8 +79,8 @@ function baglan(mesaj) {
   const g = e("input", { id: "anahtar", type: "password", autocomplete: "off", required: true, placeholder: "github_pat_…" });
   const f = e("form", {}, baslik(logo("github"), "GitHub'a bağlan", "Bir kere girilir, sadece bu telefonda durur"), mesaj ? e("p", { cls: "soluk", textContent: mesaj }) : null,
     e("label", { htmlFor: "anahtar", textContent: "Erişim anahtarı" }), g, e("button", { cls: "dugme", textContent: "Bağlan" }),
-    link("Anahtar oluştur", "https://github.com/settings/personal-access-tokens/new", true),
-    e("p", { cls: "soluk", textContent: "Sadece aliabi-beyin deposunu seç. İzinler: Contents (okuma), Issues (okuma ve yazma)." }),
+    link("Anahtar oluştur", "https://github.com/settings/personal-access-tokens/new?name=agnos&description=AGNOS&expires_in=365&contents=read&issues=write", true),
+    e("p", { cls: "soluk", textContent: "İzinler hazır gelir. Only select repositories deyip aliabi-beyin deposunu seç, gerisine dokunma." }),
     anahtar ? e("button", { type: "button", cls: "dugme ikinci", textContent: "Aynı anahtarla tekrar dene", onclick() { kapat(); yenile(); } }) : null,
     anahtar ? link("Anahtarın izinlerini düzelt", "https://github.com/settings/personal-access-tokens", true) : null,
     anahtar ? e("button", { type: "button", cls: "dugme ikinci", textContent: "Anahtarı sil", onclick() { anahtar = ""; veri = null; hata = null; gonderilen = []; ["anahtar", "durum", "gonderilen"].forEach(k => depo.koy(k, null)); kapat(); hepsi(); } }) : null);
