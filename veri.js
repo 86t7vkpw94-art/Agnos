@@ -37,16 +37,20 @@ export function veriKur({ anahtar, getir = (...a) => fetch(...a), depo = DEPO })
   const durum = () => api(`/contents/${DURUM.split("/").map(encodeURIComponent).join("/")}`, { ham: true });
 
   // oda: komutun verildiği bölüm; kartın açıklamasına eklenir
-  async function gorevVer(metin, oda = "") {
+  async function gorevVer(metin, oda = "", foto = null) {
     const m = metin.trim();
     if (!m) throw new VeriHatasi("bos", "Görev boş olamaz");
     const ilk = m.split("\n")[0];
     const i = await api("/issues", { method: "POST", body: JSON.stringify({
       title: ilk.length > 80 ? ilk.slice(0, 79) + "…" : ilk,
-      body: m + (oda ? `\n\nBölüm: ${oda}` : ""),
+      body: m + (oda ? `\n\nBölüm: ${oda}` : "") + (foto ? `\n\n<!--foto:${foto.length}-->` : ""),
     }) });
+    for (let n = 0; n < (foto?.length || 0); n++) await api(`/issues/${i.number}/comments`, { method: "POST", body: JSON.stringify({ body: `<!--foto ${n + 1}/${foto.length}-->\n${foto[n]}` }) });
     return { no: i.number, baslik: i.title, url: i.html_url };
   }
+
+  // Yardımcıları şimdi yoklat; sonuç durum.json'a düşer
+  const kontrolIste = () => api("/issues", { method: "POST", body: JSON.stringify({ title: "[kontrol] Telefondan sağlık kontrolü", body: "AGNOS" }) });
 
   // { bitti, kart, model, cevap }
   async function gorevDurumu(no) {
@@ -75,5 +79,5 @@ export function veriKur({ anahtar, getir = (...a) => fetch(...a), depo = DEPO })
     return null; // hâlâ sürüyor; issue açık kalır, sonra gorevDurumu ile bakılır
   }
 
-  return { durum, cevapOku, gorevVer, gorevDurumu, cevapBekle };
+  return { durum, kontrolIste, cevapOku, gorevVer, gorevDurumu, cevapBekle };
 }
