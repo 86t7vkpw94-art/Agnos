@@ -35,6 +35,10 @@ const AI = { // ad, simge, şekil, taraf
   claude: ["Claude", () => logo("claude"), "daire"], chatgpt: ["ChatGPT", () => logo("openai"), "daire"], jetpost: ["Jetpost", () => ciz("ucak"), "kare"], github: ["GitHub", () => logo("github"), "kare"], obsidian: ["Obsidian", () => logo("obsidian"), "kare"],
   fable: ["Fable", () => ciz("motor"), "kare"], groq: ["Groq", () => logo("groq"), "daire"], gemini: ["Gemini", () => logo("gemini"), "daire"], cloudflare: ["Cloudflare", () => logo("cloudflare"), "daire"], puter: ["Puter", () => ciz("bulut"), "daire"],
 };
+// Üç rol: ana (kullanıcının kendi hesabı), yardimci (ücretsiz), gecis (işi taşıyan köprü)
+const ROL = { claude: "ana", chatgpt: "ana", groq: "yardimci", gemini: "yardimci", cloudflare: "yardimci", puter: "yardimci", fable: "gecis", jetpost: "gecis", github: "gecis", obsidian: "gecis" };
+const ROLSOZ = { ana: "Ana yapay zekâ, kendi hesabın", yardimci: "Ücretsiz yardımcı", gecis: "Geçiş" };
+const NE = { claude: "Planlar, kodlar ve son kontrolü yapar.", chatgpt: "Tasarlar, çizer ve Claude ile birlikte çalışır.", groq: "Kısa işleri çok hızlı yapar.", gemini: "Yazı ve kontrol işlerine bakar.", cloudflare: "Diğerlerinin hakkı dolunca devreye girer.", puter: "Kredisi korunsun diye kapalı.", fable: "Gelen işi uygun ücretsiz yardımcıya dağıtır.", jetpost: "Claude ile ChatGPT burada yazışır.", github: "İşlerin ve dosyaların durduğu yer.", obsidian: "Notların durduğu yer." };
 const SOL = ["claude", "chatgpt", "jetpost", "obsidian", "github"], SAG = ["fable", "groq", "gemini", "cloudflare", "puter"];
 const RENK = { iyi: "iyi", zor: "zor", bozuk: "bozuk" };
 const SOZ = { iyi: "Çalışıyor", zor: "Zorlanıyor", bozuk: "Çalışmıyor", kapali: "Bilerek kapatıldı", bilinmiyor: "Ölçülmüyor" };
@@ -87,7 +91,7 @@ const YER = [9, 25, 41, 77, 92]; // ellerin geçtiği bant (%55-70) boş
 function anaEkran() {
   const kutu = $("dugumler"); kutu.replaceChildren();
   const yer = (ids, x) => ids.forEach((id, i) => {
-    const d = dugum(id), b = e("button", { type: "button", cls: `dugum ${AI[id][2]} ${RENK[d.saglik] || "yok"}`, "aria-label": `${AI[id][0]}: ${SOZ[d.saglik]}`, onclick: () => dugumAc(id) }, AI[id][1](), RENK[d.saglik] ? e("b") : null);
+    const d = dugum(id), b = e("button", { type: "button", cls: `dugum ${ROL[id]} ${AI[id][2]} ${RENK[d.saglik] || "yok"}`, "aria-label": `${AI[id][0]}, ${ROLSOZ[ROL[id]]}: ${SOZ[d.saglik]}`, onclick: () => dugumAc(id) }, AI[id][1](), RENK[d.saglik] ? e("b") : null);
     b.dataset.id = id; b.style.left = x; b.style.top = YER[i] + "%"; kutu.append(b);
   });
   yer(SOL, "44px"); yer(SAG, "calc(100% - 44px)"); devre();
@@ -110,10 +114,10 @@ function devre() {
   s.innerHTML = h;
 }
 function dugumAc(id) {
-  const d = dugum(id), ic = [baslik(AI[id][1](), AI[id][0], id === "obsidian" ? "Son değişen notlar" : SOZ[d.saglik])];
-  const acik = { claude: "Claude'un sağlığı buradan ölçülemiyor.", chatgpt: "ChatGPT'nin sağlığı buradan ölçülemiyor.", jetpost: "Jetpost'un sağlığı buradan ölçülemiyor.", obsidian: veri?.notlar?.length ? "" : "Son notlar henüz gelmedi." }[id] ?? d.neden;
+  const d = dugum(id), ic = [baslik(AI[id][1](), AI[id][0], ROLSOZ[ROL[id]]), e("p", { textContent: NE[id] })];
+  const acik = ["bozuk", "zor"].includes(d.saglik) ? d.neden || SOZ[d.saglik] : "";
   if (acik) ic.push(e("p", { cls: "metin", textContent: acik[0].toUpperCase() + acik.slice(1) }));
-  if (d.modeller?.length) ic.push(e("p", { cls: "soluk", textContent: "Açık modeller" }), e("p", { cls: "metin", textContent: d.modeller.join("\n") }));
+  if (d.modeller?.length) ic.push(e("p", { cls: "soluk", textContent: "Açık modeller" }), e("p", { cls: "metin", textContent: d.modeller.map(model).join("\n") }));
   if (id === "obsidian") ic.push(...(veri?.notlar || []).map(n => e("a", { cls: "satir", href: `obsidian://open?vault=Aliabi&file=${encodeURIComponent(n.yol)}` }, e("div", {}, e("strong", { textContent: n.ad }), e("small", { textContent: n.klasor })), e("time", { textContent: tarih(n.zaman) }))));
   if (d.kredi != null) ic.push(e("p", { cls: "metin", textContent: `Kalan kredi: ${d.kredi}` }));
   const l = { claude: "https://claude.ai", chatgpt: "https://chatgpt.com", jetpost: "https://www.jetpost.com", github: "https://github.com/86t7vkpw94-art/aliabi-beyin", obsidian: "obsidian://open?vault=Aliabi" }[id];
@@ -136,10 +140,10 @@ function gorevEkrani() {
 }
 async function gorevAc(g) {
   const m = e("p", { cls: "metin", textContent: "Cevap getiriliyor…" });
-  ac(baslik(modelSimge(g.model), g.baslik, `${g.id}, ${g.durum}`), m, g.model && g.model !== "-" ? e("p", { cls: "soluk", textContent: "Yapan: " + model(g.model) }) : null);
+  ac(baslik(modelSimge(g.model), g.baslik, `${g.id}, ${g.durum}`), m, g.model && g.model !== "-" ? e("p", { cls: "soluk", textContent: `Yapan: ${model(g.model)}, ücretsiz yardımcı` }) : null);
   try { m.textContent = (await api.cevapOku(g)) || "Bu görevin cevabı henüz yok."; } catch (x) { m.textContent = x.message; }
 }
-function gonderilenAc(g) { ac(baslik(g.cevap ? modelSimge(g.model) : ciz("ucak"), g.baslik, g.bitti ? "Tamamlandı" : "Yardımcılar çalışıyor"), e("p", { cls: "metin", textContent: g.cevap || "Cevap gelince burada görünecek. Uygulamayı kapatabilirsin, iş durmaz." }), g.model ? e("p", { cls: "soluk", textContent: "Yapan: " + model(g.model) }) : null, g.url ? link("GitHub'da gör", g.url, true) : null); }
+function gonderilenAc(g) { ac(baslik(g.cevap ? modelSimge(g.model) : ciz("ucak"), g.baslik, g.bitti ? "Tamamlandı" : "Yardımcılar çalışıyor"), e("p", { cls: "metin", textContent: g.cevap || "Cevap gelince burada görünecek. Uygulamayı kapatabilirsin, iş durmaz." }), g.model ? e("p", { cls: "soluk", textContent: `Yapan: ${model(g.model)}, ücretsiz yardımcı` }) : null, g.url ? link("GitHub'da gör", g.url, true) : null); }
 
 /* ---------- GitHub ---------- */
 const KOSU = { "AGNOS canlı veri": "Durum bilgisi yenilendi", "Motor (Fable)": "Fable çalıştı", "Yardımcı (ücretsiz modeller)": "Yardımcılar çalıştı", "Telefondan görev (issue -> kart)": "Telefondan görev alındı", "Motor (Fable) canlı test": "Fable testi" };
@@ -155,7 +159,12 @@ function githubEkrani() {
 
 /* ---------- yapay zekâlar ---------- */
 function aiEkrani() {
-  $("modeller").replaceChildren(e("div", { cls: "yz" }, ...Object.keys(AI).filter(i => i !== "github" && i !== "obsidian").map(id => { const d = dugum(id); return e("button", { type: "button", cls: RENK[d.saglik] || "yok", onclick: () => dugumAc(id) }, AI[id][1](), RENK[d.saglik] ? e("b") : null, e("strong", { textContent: AI[id][0] }), e("small", { textContent: d.modeller?.length ? `${d.modeller.length} model açık` : SOZ[d.saglik] })); })));
+  const kart = id => { const d = dugum(id), r = RENK[d.saglik]; return e("button", { type: "button", cls: r || "yok", onclick: () => dugumAc(id) }, AI[id][1](), r ? e("b") : null, e("strong", { textContent: AI[id][0] }), e("small", { textContent: ROL[id] === "ana" ? "Kendi hesabın" : d.saglik === "kapali" ? "Kapalı" : r && r !== "iyi" ? SOZ[d.saglik] : "Ücretsiz" })); };
+  const sec = r => Object.keys(AI).filter(i => ROL[i] === r);
+  $("modeller").replaceChildren(
+    e("div", { cls: "grup", textContent: "Ana yapay zekâlar" }), e("div", { cls: "yz buyuk" }, ...sec("ana").map(kart)),
+    e("div", { cls: "grup", textContent: "Ücretsiz yardımcılar" }), e("div", { cls: "yz" }, ...sec("yardimci").map(kart)),
+    e("div", { cls: "grup", textContent: "Geçişler" }), ...sec("gecis").map(id => satir(AI[id][1](), RENK[dugum(id).saglik] || "", AI[id][0], NE[id], "", () => dugumAc(id))));
 }
 
 /* ---------- laboratuvar ---------- */
