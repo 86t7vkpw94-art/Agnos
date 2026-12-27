@@ -3,7 +3,7 @@ import { veriKur } from "./veri.js";
 import { createModuleStore } from "./modules.js";
 import { mountCharacter } from "./character/agnos-char.js";
 import { shrink, split } from "./foto.js";
-import { alisverisKur } from "./alisveris.js?v=14";
+import { alisverisKur } from "./alisveris.js?v=15"; import { sohbetKur } from "./sohbet.js?v=15";
 
 const $ = i => document.getElementById(i);
 const e = (tag, ayar = {}, ...ic) => {
@@ -23,6 +23,7 @@ const CIZIM = {
   ucak: '<path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/>', motor: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
   foto: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17 4.8-4.4 3.4 3 3.3-3.6 4.7 4.6"/>', pil: '<rect x="3" y="8" width="15.5" height="8.5" rx="2.6"/><path d="M21 11v2.6M6.3 11v2.6M9.4 11v2.6M12.5 11v2.6"/>', nabiz: '<path d="M3 12.5h4l2.2-6 4 12 2.6-8.5 1.3 2.5H21"/>', kapa: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   arti: '<path d="M12 5v14M5 12h14"/>', ileri: '<path d="m9 5.5 6.5 6.5L9 18.5"/>', yukari: '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>', asagi: '<path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/>',
+  geri: '<path d="M14.500 5 7.500 12l7 7"/>', kisi: '<circle cx="12" cy="8.200" r="3.700"/><path d="M4.800 20c.6-4 3.400-6 7.200-6s6.600 2 7.200 6"/>', balon: '<path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v7a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 4v-4A2.500 2.500 0 0 1 4 13.500z"/>',
   sil: '<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7"/>', ayar: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', sepet: '<path d="M4 9.500h16l-1.600 9a1.800 1.800 0 0 1-1.800 1.500H7.400a1.800 1.800 0 0 1-1.800-1.500zM8 9.500l3-6M16 9.500l-3-6M9.500 13v3.500M14.500 13v3.500"/>', bulut: '<path d="M7 18.5h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 9.8 4.4 4.4 0 0 0 7 18.5z"/>',
 };
 const ciz = ad => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "ik"); s.setAttribute("aria-hidden", "true"); s.innerHTML = CIZIM[ad]; return s; };
@@ -97,7 +98,7 @@ async function logoResim(id) {
   return new Promise((o, x) => { const i = new Image(), u = URL.createObjectURL(new Blob([t], { type: "image/svg+xml" })); i.onload = () => { o(i); setTimeout(() => URL.revokeObjectURL(u), 500); }; i.onerror = x; i.src = u; });
 }
 async function cekirdekAc() {
-  try { const m = await import("./cekirdek.js?v=14"); atolyeAc(m); cek = m.cekirdekKur($("cekirdek"), { yardimci: YARDIMCI, gecis: GECIS, ana: ANA, logo: logoResim }); cekBoy(); anaEkran(); cekHazir = true; cek.uyandir(); cekNobet(); }
+  try { const m = await import("./cekirdek.js?v=15"); atolyeAc(m); cek = m.cekirdekKur($("cekirdek"), { yardimci: YARDIMCI, gecis: GECIS, ana: ANA, logo: logoResim }); cekBoy(); anaEkran(); cekHazir = true; cek.uyandir(); cekNobet(); }
   catch (x) { console.warn(x); $("home").classList.add("duz"); anaEkran(); }
   $("acilis").classList.add("git"); setTimeout(() => $("acilis").remove(), 700);
 }
@@ -114,7 +115,7 @@ function atolyeCiz() {
 }
 const atolyeNobet = () => atolye?.ac(!document.hidden && sayfaNo === 1 && !sayfa.open && $("tasks").scrollTop < 260);
 $("tasks").addEventListener("scroll", () => atolyeNobet(), { passive: true });
-const cekNobet = () => { atolyeNobet(); dukkan?.ac(!document.hidden && sayfaNo === 5 && !sayfa.open); cekAc(); }, cekAc = () => cek?.ac(!document.hidden && sayfaNo === 0 && !sayfa.open);
+const cekNobet = () => { atolyeNobet(); dukkan?.ac(!document.hidden && sayfaNo === 5 && !sayfa.open); cekAc(); }, cekAc = () => cek?.ac(!document.hidden && sayfaNo === 0 && !sayfa.open && !masa.acikMi());
 function yerlestir() { const y = cek.yerler(); $("dugumler").childNodes.forEach(b => { const p = y[b.dataset.id]; if (p) b.style.cssText = `left:${p[0]}px;top:${p[1]}px;width:${p[2] * 2}px;height:${p[2] * 2}px`; b.hidden = !p; }); }
 function anaEkran() {
   const kutu = $("dugumler"), duz = !cek;
@@ -315,38 +316,40 @@ $("odaDuzenle").append(ciz("ayar")); $("odaDuzenle").onclick = () => duzenle("la
 
 /* ---------- komut çubuğu ---------- */
 const SAYFALAR = [["home", "Ana ekran", () => ciz("core")], ["tasks", "Görevler", () => ciz("gorev")], ["lab", "Laboratuvar", () => ciz("lab")], ["usage", "Kullanım", () => ciz("pil")], ["system", "Sistem sağlığı", () => ciz("nabiz")], ["shop", "Alışveriş", () => ciz("sepet")]];
-let sayfaNo = 0, foto = null;
-function fotoKoy(u) { foto = u; $("fotoOn").hidden = false; $("fotoOn").firstElementChild.src = u; boy(); }
-function fotoSil() { foto = null; $("fotoOn").hidden = true; $("fotoOn").firstElementChild.removeAttribute("src"); $("fotoSec").value = ""; boy(); }
-$("fotoAc").append(ciz("foto")); $("fotoAc").onclick = () => $("fotoSec").click(); $("fotoKapat").append(ciz("kapa")); $("fotoKapat").onclick = fotoSil;
-$("fotoSec").onchange = async () => { const d = $("fotoSec").files[0]; if (!d) return; try { fotoKoy((await shrink(d)).dataUrl); } catch (x) { bildir(x.message); fotoSil(); } };
+let sayfaNo = 0, foto = [], fotoKisi = new Set();
+function fotoCiz() { const k = $("fotoOn"); k.hidden = !foto.length; const L = masa.kisiler(); k.replaceChildren(e("div", { cls: "fSira" }, ...foto.map((u, i) => e("span", {}, e("img", { src: u, alt: "" }), e("button", { type: "button", "aria-label": "Fotoğrafı çıkar", onclick() { foto.splice(i, 1); fotoCiz(); } }, ciz("kapa"))))), L.length ? e("div", { cls: "fKim" }, "Kim var?", ...L.map(p => e("button", { type: "button", "aria-pressed": String(fotoKisi.has(p.ad)), textContent: p.ad === "Ben" ? "Ben" : p.ad, onclick(x) { fotoKisi.has(p.ad) ? fotoKisi.delete(p.ad) : fotoKisi.add(p.ad); x.currentTarget.setAttribute("aria-pressed", String(fotoKisi.has(p.ad))); } }))) : ""); boy(); sarj(); }
+function fotoSil() { foto = []; fotoKisi.clear(); $("fotoSec").value = ""; fotoCiz(); }
+$("fotoAc").append(ciz("foto")); $("fotoAc").onclick = () => $("fotoSec").click();
+$("fotoSec").onchange = async () => { const D = [...$("fotoSec").files]; if (!D.length) return; if (foto.length + D.length > 10) bildir("Bir mesajda en çok 10 fotoğraf"); for (const d of D.slice(0, 10 - foto.length)) try { foto.push((await shrink(d, { maxSide: 1500, maxChars: 760000 })).dataUrl); fotoCiz(); } catch (x) { bildir(x.message); } $("fotoSec").value = ""; };
 const baglam = () => SAYFALAR[sayfaNo][0] === "lab" ? odalar()[oda]?.title + " laboratuvarı" : SAYFALAR[sayfaNo][1];
-const yerTut = () => { $("mesaj").placeholder = SAYFALAR[sayfaNo][0] === "lab" ? `${odalar()[oda]?.title} için iş ver` : "AGNOS'a iş ver"; };
-function boy() { const m = $("mesaj"); m.style.height = "auto"; m.style.height = Math.min(m.scrollHeight, 120) + "px"; $("gonder").disabled = !m.value.trim() && !foto; }
+const yerTut = () => { $("mesaj").placeholder = masa.acikMi() ? "Masaya yaz" : SAYFALAR[sayfaNo][0] === "lab" ? `${odalar()[oda]?.title} için yaz` : "AGNOS'a yaz"; };
+function boy() { const m = $("mesaj"); m.style.height = "auto"; m.style.height = Math.min(m.scrollHeight, 120) + "px"; $("gonder").disabled = !m.value.trim() && !foto.length; }
 $("hazirAc").append(ciz("arti")); $("gonder").append(ciz("yukari")); $("mesaj").addEventListener("input", boy);
 $("mesaj").addEventListener("keydown", x => { if (x.key === "Enter" && !x.shiftKey) { x.preventDefault(); $("komut").requestSubmit(); } });
 function hazirCiz() { $("hazir").replaceChildren(...moduller.list("command").map(c => e("button", { type: "button", textContent: c.title, onclick() { $("mesaj").value = c.meta?.text || ""; boy(); $("mesaj").focus(); } })), e("button", { type: "button", textContent: moduller.list("command").length ? "Düzenle" : "Hazır komut ekle", onclick: () => duzenle("command") })); }
 $("hazirAc").onclick = () => { const h = $("hazir"); h.hidden = !h.hidden; $("hazirAc").setAttribute("aria-expanded", String(!h.hidden)); $("hazirAc").replaceChildren(ciz(h.hidden ? "arti" : "asagi")); };
 const kaydet = () => depo.koy("gonderilen", JSON.stringify(gonderilen.filter(g => g.no).slice(0, 30)));
 /* Süren iş: komut çubuğunun üstünde her odada görünür, cevap gelince cevaba döner */
-let cevapli = null, sayac;
-function serit() {
-  const s = $("serit"), g = cevapli || gonderilen.find(x => !x.bitti); clearInterval(sayac); s.hidden = !g; if (!g) return;
-  s.className = g.bitti ? "geldi" : ""; s.children[1].textContent = g.bitti ? (g.cevap || "İş kapandı").replace(/\s+/g, " ") : g.baslik;
+let cevapli = null, sayac, canli = json("sonSohbet", null);
+const KIM = { groq: "Groq", gemini: "Gemini", cloudflare: "Cloudflare", agnos: "AGNOS", claude: "Claude", chatgpt: "ChatGPT", ali: "Sen" };
+function serit() { // tek satır: masada ne oluyor; dokununca sohbet açılır
+  const s = $("serit"), g = cevapli || gonderilen.find(x => !x.bitti); clearInterval(sayac);
+  if (canli?.yazan || !g) { s.hidden = !anahtar || masa.acikMi(); s.className = canli?.yazan ? "" : canli?.yeni ? "geldi" : "bos"; s.children[1].textContent = canli?.yazan ? `${KIM[canli.yazan]} ${canli.yazan === "agnos" ? "topluyor" : "yazıyor"}` : canli?.metin ? `${KIM[canli.kim] || "AGNOS"}: ${canli.metin}` : "Sohbetler"; s.children[2].textContent = "Aç"; s.onclick = () => { if (canli) canli.yeni = false; canli ? masa.ac() : masa.liste(); serit(); }; return; }
+  s.hidden = false; s.className = g.bitti ? "geldi" : ""; s.children[1].textContent = g.bitti ? (g.cevap || "İş kapandı").replace(/\s+/g, " ") : g.baslik;
   const yaz = () => { const d = Math.max(0, (Date.now() - new Date(g.zaman)) / 1000 | 0); s.children[2].textContent = g.bitti ? "Aç" : d < 3600 ? `${d / 60 | 0}:${String(d % 60).padStart(2, "0")}` : tarih(g.zaman); };
   yaz(); if (!g.bitti) sayac = setInterval(yaz, 1000);
   s.onclick = () => { cevapli = null; gonderilenAc(g); serit(); };
 }
 function izle(g) { api.cevapBekle(g.no).then(d => { if (!d) return; Object.assign(g, { bitti: true, cevap: d.cevap, model: d.model }); cevapli = g; kaydet(); hepsi(); gelen(); cek?.cevap(model2id(d.model)); atolye?.kutla(model2id(d.model) || "fable"); hal("done", 2600); }).catch(() => {}); }
+// Yardımcılara iş: GitHub kartı açılır, cevap Görevler'e düşer
+async function isVer(m) { const lab = SAYFALAR[sayfaNo][0] === "lab", oid = lab ? odalar()[oda]?.id : null, g = { no: 0, baslik: m.split("\n")[0].slice(0, 80), url: "", zaman: new Date().toISOString(), oda: oid }; gonderilen.unshift(g); cevapli = null; hepsi(); try { Object.assign(g, await api.gorevVer(m, baglam())); kaydet(); hepsi(); izle(g); } catch (h) { gonderilen = gonderilen.filter(y => y !== g); hepsi(); bildir(h.message); } }
+async function masaAl() { const k = json("masa", null); if (k?.k) return k; if (!anahtar) { baglan(); throw Error("Önce GitHub anahtarını gir"); } const m = await api.masa(); if (!m?.url?.startsWith("https://") || !m.k) throw Error("Masa henüz kurulmamış"); depo.koy("masa", JSON.stringify(m)); return m; }
+const masa = sohbetKur($("sohbet"), { e, ciz, logo, ac, kapat, baslik, bildir, depo, masaAl, kucult: shrink, isVer, eskiler: () => gonderilen.slice(0, 20), eskiAc: gonderilenAc, duzen: () => { duzen(); cekNobet(); serit(); },
+  degisti({ yazan, son, bitti }) { const y = canli?.yazan; canli = { yazan, kim: son?.kim, metin: (son?.metin || "Fotoğraf").replace(/\s+/g, " ").slice(0, 120), yeni: bitti ? !masa.acikMi() : canli?.yeni }; depo.koy("sonSohbet", JSON.stringify({ ...canli, yazan: null })); if (y !== yazan && y && y !== "agnos") cek?.cevap(y); if (bitti) { gelen(); hal("done", 2600); } serit(); } });
 $("komut").onsubmit = async x => {
-  x.preventDefault(); const m = $("mesaj").value.trim() || (foto ? "Bu fotoğrafa bak" : ""); if (!m) return; if (!anahtar) return baglan(); const f = foto; fotoSil();
-  // Anında tepki: klavye iner, yazı baloncuk olup Görevler simgesine uçar; ağ arkada çalışır
-  const lab = SAYFALAR[sayfaNo][0] === "lab", oid = lab ? odalar()[oda]?.id : null, yer = baglam();
-  $("mesaj").value = ""; boy(); $("mesaj").blur();  navigator.vibrate?.(8);
-  const g = { no: 0, baslik: m.split("\n")[0].slice(0, 80), url: "", zaman: new Date().toISOString(), oda: oid, foto: !!f };
-  gonderilen.unshift(g); cevapli = null; hepsi(); bosalt(); sarj(); setTimeout(() => cek?.gonder(), 260); hal("orb", 1900);
-  try { Object.assign(g, await api.gorevVer(m, yer, f && split(f.split(",")[1]))); kaydet(); hepsi(); izle(g); }
-  catch (h) { gonderilen = gonderilen.filter(y => y !== g); hepsi(); if (!$("mesaj").value) $("mesaj").value = m; if (f) fotoKoy(f); boy(); bildir(h.message + ". Yazdığın duruyor."); }
+  x.preventDefault(); const F = foto.slice(), kimler = [...fotoKisi], ham = $("mesaj").value.trim(), m = ham + (F.length && kimler.length ? `${ham ? "\n" : ""}(Fotoğrafta: ${kimler.map(k => k === "Ben" ? "ben, Ali" : k).join(", ")})` : ""); if (!ham && !F.length) return; if (!anahtar) return baglan();
+  fotoSil(); $("mesaj").value = ""; boy(); if (!masa.acikMi()) $("mesaj").blur(); navigator.vibrate?.(8); bosalt(); sarj(); cek?.gonder(); hal("orb", 1900);
+  try { await masa.gonder(m, F); } catch (h) { if (!$("mesaj").value) $("mesaj").value = ham; if (!foto.length) { foto = F; kimler.forEach(k => fotoKisi.add(k)); fotoCiz(); } boy(); bildir(h.message + ". Yazdığın duruyor."); }
 };
 const dukkan = alisverisKur($("shop"), { e, ciz, ac, kapat, depo, bildir, api, bagli: () => !!anahtar || (baglan(), false) });
 /* Klavye açılınca içerik daralır, sekmeler çekilir */
@@ -407,7 +410,7 @@ function hatCiz() {
   const yol = y => { const x = v => m + y * v, W = w / 2 - o; return `M${m} ${h - o}H${x(W - r)}A${r} ${r} 0 0 ${y > 0 ? 0 : 1} ${x(W)} ${h - o - r}V${o + r}A${r} ${r} 0 0 ${y > 0 ? 0 : 1} ${x(W - r)} ${o}H${x(ag)}`; };
   s.innerHTML = [1, -1].map(y => `<path class="ray" pathLength="1" d="${yol(y)}"/><path class="dolu" pathLength="1" d="${yol(y)}"/>`).join("");
 }
-function sarj() { const n = $("mesaj").value.length, v = foto || n ? Math.min(1, .3 + n / 70 + (foto ? .35 : 0)) : document.activeElement === $("mesaj") ? .12 : 0; $("komut").style.setProperty("--sarj", v); }
+function sarj() { const n = $("mesaj").value.length, v = foto.length || n ? Math.min(1, .3 + n / 70 + (foto.length ? .35 : 0)) : document.activeElement === $("mesaj") ? .12 : 0; $("komut").style.setProperty("--sarj", v); }
 $("mesaj").addEventListener("input", sarj); $("mesaj").addEventListener("focus", sarj); $("mesaj").addEventListener("blur", () => setTimeout(sarj, 30));
 new ResizeObserver(hatCiz).observe($("komut"));
 const bosalt = () => { const k = $("komut"); k.classList.remove("bosal", "gelen"); void k.offsetWidth; k.classList.add("bosal"); setTimeout(() => k.classList.remove("bosal"), 700); }, gelen = () => setTimeout(() => { const k = $("komut"); k.classList.add("gelen"); setTimeout(() => k.classList.remove("gelen"), 1300); }, 1250);
@@ -419,6 +422,6 @@ new ResizeObserver(() => { document.documentElement.style.setProperty("--alt", d
 $("kontrolEt").onclick = kontrol; sayfa.addEventListener("close", () => cekNobet());
 document.addEventListener("visibilitychange", () => { cekNobet(); if (!document.hidden) { yenile(true); if (sayfaNo === 4 && !kartAnim) kartAnim = requestAnimationFrame(akim); } });
 setInterval(() => { if (!document.hidden) yenile(true); }, 120000);
-if (location.hash === "#lab") { sayfaNo = 2; history.replaceState(null, "", location.pathname); } hepsi(); hazirCiz(); secCiz(); carkCiz(sayfaNo); yenile(true); gonderilen.filter(g => !g.bitti).forEach(izle);
+if (location.hash === "#lab") { sayfaNo = 2; history.replaceState(null, "", location.pathname); } if (anahtar) masa.kisiAl(); new ResizeObserver(() => document.documentElement.style.setProperty("--altB", document.querySelector("footer").offsetHeight + "px")).observe(document.querySelector("footer")); hepsi(); hazirCiz(); secCiz(); carkCiz(sayfaNo); yenile(true); gonderilen.filter(g => !g.bitti).forEach(izle);
 cekirdekAc();
 if ("serviceWorker" in navigator && location.protocol === "https:") { const eski = navigator.serviceWorker.controller; navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {}); let bir; navigator.serviceWorker.addEventListener("controllerchange", () => { if (eski && !bir && !sayfa.open && !$("mesaj").value) { bir = 1; location.reload(); } }); }

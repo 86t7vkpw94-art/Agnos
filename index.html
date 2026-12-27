@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikon-192.png">
 <link rel="apple-touch-icon" href="ikon-180.png">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <div id="acilis" aria-hidden="true"></div>
@@ -38,6 +38,7 @@
   <section id="shop" class="ekran kay" aria-label="Alışveriş"></section>
 </main>
 
+<section id="sohbet" aria-label="Sohbet" hidden></section>
 <footer>
   <div id="bildirim" role="status"></div>
   <div id="port" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -45,9 +46,9 @@
   <form id="komut">
     <svg id="hat" aria-hidden="true"></svg>
     <button id="serit" type="button" hidden><i></i><span></span><time></time></button>
-    <div id="fotoOn" hidden><img alt="Eklenen fotoğraf"><button id="fotoKapat" type="button" aria-label="Fotoğrafı çıkar"></button></div>
+    <div id="fotoOn" hidden></div>
     <button id="hazirAc" type="button" aria-label="Hazır komutlar" aria-expanded="false"></button>
-    <button id="fotoAc" type="button" aria-label="Fotoğraf ekle"></button><input id="fotoSec" type="file" accept="image/*" hidden>
+    <button id="fotoAc" type="button" aria-label="Fotoğraf ekle"></button><input id="fotoSec" type="file" accept="image/*" multiple hidden>
     <textarea id="mesaj" rows="1" enterkeyhint="send" aria-label="Komut"></textarea>
     <button id="gonder" type="submit" aria-label="Gönder" disabled></button>
   </form>
@@ -55,6 +56,6 @@
 </footer>
 
 <dialog id="sayfa" class="alt"><div class="tutamac"></div><div id="sayfaIc"></div></dialog>
-<script type="module" src="app.js?v=14"></script>
+<script type="module" src="app.js?v=15"></script>
 </body>
 </html>

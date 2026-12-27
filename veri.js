@@ -82,5 +82,7 @@ export function veriKur({ anahtar, getir = (...a) => fetch(...a), depo = DEPO })
     return null; // hâlâ sürüyor; issue açık kalır, sonra gorevDurumu ile bakılır
   }
 
-  return { durum, kontrolIste, arastir, cevapOku, gorevVer, gorevDurumu, cevapBekle };
+  const masa = () => api("/contents/Projeler/AGNOS/mobil/masa.json", { ham: true });
+
+  return { durum, masa, kontrolIste, arastir, cevapOku, gorevVer, gorevDurumu, cevapBekle };
 }
