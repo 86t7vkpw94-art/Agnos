@@ -3,6 +3,7 @@ import { veriKur } from "./veri.js";
 import { createModuleStore } from "./modules.js";
 import { mountCharacter } from "./character/agnos-char.js";
 import { shrink, split } from "./foto.js";
+import { alisverisKur } from "./alisveris.js?v=13";
 
 const $ = i => document.getElementById(i);
 const e = (tag, ayar = {}, ...ic) => {
@@ -22,7 +23,7 @@ const CIZIM = {
   ucak: '<path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/>', motor: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
   foto: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17 4.8-4.4 3.4 3 3.3-3.6 4.7 4.6"/>', pil: '<rect x="3" y="8" width="15.5" height="8.5" rx="2.6"/><path d="M21 11v2.6M6.3 11v2.6M9.4 11v2.6M12.5 11v2.6"/>', nabiz: '<path d="M3 12.5h4l2.2-6 4 12 2.6-8.5 1.3 2.5H21"/>', kapa: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   arti: '<path d="M12 5v14M5 12h14"/>', ileri: '<path d="m9 5.5 6.5 6.5L9 18.5"/>', yukari: '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>', asagi: '<path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/>',
-  sil: '<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7"/>', ayar: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', bulut: '<path d="M7 18.5h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 9.8 4.4 4.4 0 0 0 7 18.5z"/>',
+  sil: '<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7"/>', ayar: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', sepet: '<path d="M4 9.500h16l-1.600 9a1.800 1.800 0 0 1-1.800 1.500H7.400a1.800 1.800 0 0 1-1.800-1.500zM8 9.500l3-6M16 9.500l-3-6M9.500 13v3.500M14.500 13v3.500"/>', bulut: '<path d="M7 18.5h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.2 9.8 4.4 4.4 0 0 0 7 18.5z"/>',
 };
 const ciz = ad => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "ik"); s.setAttribute("aria-hidden", "true"); s.innerHTML = CIZIM[ad]; return s; };
 // Markalar kendi renkleriyle; tek renkli olanlar maskeyle boyanır
@@ -96,7 +97,7 @@ async function logoResim(id) {
   return new Promise((o, x) => { const i = new Image(), u = URL.createObjectURL(new Blob([t], { type: "image/svg+xml" })); i.onload = () => { o(i); setTimeout(() => URL.revokeObjectURL(u), 500); }; i.onerror = x; i.src = u; });
 }
 async function cekirdekAc() {
-  try { const m = await import("./cekirdek.js?v=12"); atolyeAc(m); cek = m.cekirdekKur($("cekirdek"), { yardimci: YARDIMCI, gecis: GECIS, ana: ANA, logo: logoResim }); cekBoy(); anaEkran(); cekHazir = true; cek.uyandir(); cekNobet(); }
+  try { const m = await import("./cekirdek.js?v=13"); atolyeAc(m); cek = m.cekirdekKur($("cekirdek"), { yardimci: YARDIMCI, gecis: GECIS, ana: ANA, logo: logoResim }); cekBoy(); anaEkran(); cekHazir = true; cek.uyandir(); cekNobet(); }
   catch (x) { console.warn(x); $("home").classList.add("duz"); anaEkran(); }
   $("acilis").classList.add("git"); setTimeout(() => $("acilis").remove(), 700);
 }
@@ -113,7 +114,7 @@ function atolyeCiz() {
 }
 const atolyeNobet = () => atolye?.ac(!document.hidden && sayfaNo === 1 && !sayfa.open && $("tasks").scrollTop < 260);
 $("tasks").addEventListener("scroll", () => atolyeNobet(), { passive: true });
-const cekNobet = () => { atolyeNobet(); cekAc(); }, cekAc = () => cek?.ac(!document.hidden && sayfaNo === 0 && !sayfa.open);
+const cekNobet = () => { atolyeNobet(); dukkan?.ac(!document.hidden && sayfaNo === 5 && !sayfa.open); cekAc(); }, cekAc = () => cek?.ac(!document.hidden && sayfaNo === 0 && !sayfa.open);
 function yerlestir() { const y = cek.yerler(); $("dugumler").childNodes.forEach(b => { const p = y[b.dataset.id]; if (p) b.style.cssText = `left:${p[0]}px;top:${p[1]}px;width:${p[2] * 2}px;height:${p[2] * 2}px`; b.hidden = !p; }); }
 function anaEkran() {
   const kutu = $("dugumler"), duz = !cek;
@@ -313,7 +314,7 @@ function duzenle(tur) {
 $("odaDuzenle").append(ciz("ayar")); $("odaDuzenle").onclick = () => duzenle("lab");
 
 /* ---------- komut çubuğu ---------- */
-const SAYFALAR = [["home", "Ana ekran", () => ciz("core")], ["tasks", "Görevler", () => ciz("gorev")], ["lab", "Laboratuvar", () => ciz("lab")], ["usage", "Kullanım", () => ciz("pil")], ["system", "Sistem sağlığı", () => ciz("nabiz")]];
+const SAYFALAR = [["home", "Ana ekran", () => ciz("core")], ["tasks", "Görevler", () => ciz("gorev")], ["lab", "Laboratuvar", () => ciz("lab")], ["usage", "Kullanım", () => ciz("pil")], ["system", "Sistem sağlığı", () => ciz("nabiz")], ["shop", "Alışveriş", () => ciz("sepet")]];
 let sayfaNo = 0, foto = null;
 function fotoKoy(u) { foto = u; $("fotoOn").hidden = false; $("fotoOn").firstElementChild.src = u; boy(); }
 function fotoSil() { foto = null; $("fotoOn").hidden = true; $("fotoOn").firstElementChild.removeAttribute("src"); $("fotoSec").value = ""; boy(); }
@@ -347,6 +348,7 @@ $("komut").onsubmit = async x => {
   try { Object.assign(g, await api.gorevVer(m, yer, f && split(f.split(",")[1]))); kaydet(); hepsi(); izle(g); }
   catch (h) { gonderilen = gonderilen.filter(y => y !== g); hepsi(); if (!$("mesaj").value) $("mesaj").value = m; if (f) fotoKoy(f); boy(); bildir(h.message + ". Yazdığın duruyor."); }
 };
+const dukkan = alisverisKur($("shop"), { e, ciz, ac, kapat, depo, bildir, sor(ad) { $("mesaj").value = `"${ad}" almayı düşünüyorum. Almadan önce nelere bakmalıyım, kısa liste yap. Fiyat yazma, emin olmadığını belirt.`; boy(); sarj(); $("mesaj").focus(); } });
 /* Klavye açılınca içerik daralır, sekmeler çekilir */
 /* ---------- telefona göre düzen: ekran gerçekten ölçülür, CSS yalnız --B kullanır ----------
    iPhone uygulama kipi innerHeight'ı bazen durum çubuğu kadar kısa verir; orada doğru değer ekranın kendi boyudur.
@@ -365,7 +367,7 @@ duzen(); vv?.addEventListener("resize", duzen); addEventListener("resize", duzen
 document.addEventListener("focusin", () => setTimeout(duzen, 60)); document.addEventListener("focusout", () => setTimeout(duzen, 60)); setTimeout(duzen, 400); new ResizeObserver(duzen).observe(sayfa);
 ray.addEventListener("pointerdown", () => { if (document.activeElement === $("mesaj")) $("mesaj").blur(); });
 
-/* ---------- çark ve kaydırma: beş bölüm sonsuz döner ---------- */
+/* ---------- çark ve kaydırma: bölümler sonsuz döner ---------- */
 const N = SAYFALAR.length, mod = x => ((x % N) + N) % N, azalt = matchMedia("(prefers-reduced-motion:reduce)").matches;
 SAYFALAR.forEach(([id, ad, s], i) => { ray.append($(id)); rulet.append(e("button", { type: "button", "aria-label": ad }, s())); });
 let P = 0, cark = 0, tut = null;
