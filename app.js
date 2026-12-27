@@ -3,7 +3,7 @@ import { veriKur } from "./veri.js";
 import { createModuleStore } from "./modules.js";
 import { mountCharacter } from "./character/agnos-char.js";
 import { shrink, split } from "./foto.js";
-import { alisverisKur } from "./alisveris.js?v=13";
+import { alisverisKur } from "./alisveris.js?v=14";
 
 const $ = i => document.getElementById(i);
 const e = (tag, ayar = {}, ...ic) => {
@@ -64,14 +64,14 @@ async function yenile(sessiz) {
 
 /* ---------- alttan açılan sayfa ---------- */
 const sayfa = $("sayfa");
-function ac(...ic) { $("sayfaIc").replaceChildren(...ic); if (!sayfa.open) sayfa.showModal(); duzen(); sayfa.scrollTop = 0; setTimeout(cekNobet, 900); }
+function ac(...ic) { if (Math.abs(P - Math.round(P)) > .02) don(Math.round(P)); $("sayfaIc").replaceChildren(...ic.filter(x => x != null)); if (!sayfa.open) sayfa.showModal(); duzen(); sayfa.scrollTop = 0; setTimeout(cekNobet, 900); }
 const kapat = () => sayfa.close();
 sayfa.addEventListener("click", x => { if (x.target === sayfa) kapat(); });
 { let y0 = null; const t = sayfa; t.addEventListener("touchstart", x => y0 = t.scrollTop <= 0 ? x.touches[0].clientY : null, { passive: true });
   t.addEventListener("touchmove", x => { if (y0 !== null) t.style.transform = `translateY(${Math.max(0, x.touches[0].clientY - y0)}px)`; }, { passive: true });
   t.addEventListener("touchend", x => { const d = y0 === null ? 0 : x.changedTouches[0].clientY - y0; t.style.transform = ""; y0 = null; if (d > 90) kapat(); }); }
 const baslik = (simge, ad, alt, sinif = "") => e("div", { cls: "bas " + sinif }, simge, e("div", {}, e("h2", { textContent: ad }), alt ? e("small", { textContent: alt }) : null));
-const link = (yazi, url, ikinci) => e("a", { cls: "dugme" + (ikinci ? " ikinci" : ""), href: url, target: "_blank", rel: "noopener", textContent: yazi });
+const link = (yazi, url, ikinci) => e("a", { cls: "dugme" + (ikinci ? " ikinci" : ""), href: url, ...(new URL(url, location.href).origin === location.origin ? {} : { target: "_blank", rel: "noopener" }), textContent: yazi });
 
 function baglan(mesaj) {
   const g = e("input", { id: "anahtar", type: "password", autocomplete: "off", required: true, placeholder: "github_pat_…" });
@@ -97,7 +97,7 @@ async function logoResim(id) {
   return new Promise((o, x) => { const i = new Image(), u = URL.createObjectURL(new Blob([t], { type: "image/svg+xml" })); i.onload = () => { o(i); setTimeout(() => URL.revokeObjectURL(u), 500); }; i.onerror = x; i.src = u; });
 }
 async function cekirdekAc() {
-  try { const m = await import("./cekirdek.js?v=13"); atolyeAc(m); cek = m.cekirdekKur($("cekirdek"), { yardimci: YARDIMCI, gecis: GECIS, ana: ANA, logo: logoResim }); cekBoy(); anaEkran(); cekHazir = true; cek.uyandir(); cekNobet(); }
+  try { const m = await import("./cekirdek.js?v=14"); atolyeAc(m); cek = m.cekirdekKur($("cekirdek"), { yardimci: YARDIMCI, gecis: GECIS, ana: ANA, logo: logoResim }); cekBoy(); anaEkran(); cekHazir = true; cek.uyandir(); cekNobet(); }
   catch (x) { console.warn(x); $("home").classList.add("duz"); anaEkran(); }
   $("acilis").classList.add("git"); setTimeout(() => $("acilis").remove(), 700);
 }
@@ -348,7 +348,7 @@ $("komut").onsubmit = async x => {
   try { Object.assign(g, await api.gorevVer(m, yer, f && split(f.split(",")[1]))); kaydet(); hepsi(); izle(g); }
   catch (h) { gonderilen = gonderilen.filter(y => y !== g); hepsi(); if (!$("mesaj").value) $("mesaj").value = m; if (f) fotoKoy(f); boy(); bildir(h.message + ". Yazdığın duruyor."); }
 };
-const dukkan = alisverisKur($("shop"), { e, ciz, ac, kapat, depo, bildir, sor(ad) { $("mesaj").value = `"${ad}" almayı düşünüyorum. Almadan önce nelere bakmalıyım, kısa liste yap. Fiyat yazma, emin olmadığını belirt.`; boy(); sarj(); $("mesaj").focus(); } });
+const dukkan = alisverisKur($("shop"), { e, ciz, ac, kapat, depo, bildir, api, bagli: () => !!anahtar || (baglan(), false) });
 /* Klavye açılınca içerik daralır, sekmeler çekilir */
 /* ---------- telefona göre düzen: ekran gerçekten ölçülür, CSS yalnız --B kullanır ----------
    iPhone uygulama kipi innerHeight'ı bazen durum çubuğu kadar kısa verir; orada doğru değer ekranın kendi boyudur.
@@ -359,11 +359,14 @@ function tamYukseklik() {
   return navigator.standalone === true && Math.abs(innerWidth - en) < 2 ? boy : innerHeight;
 }
 function duzen() {
-  const H = tamYukseklik(), yaz = /INPUT|TEXTAREA/.test(document.activeElement?.tagName || ""), acik = yaz && vv && vv.scale < 1.05 && H - vv.height > 140, B = Math.round(acik ? vv.height : H);
-  document.body.classList.toggle("yaziyor", !!acik); const kok = document.documentElement.style; if (kok.getPropertyValue("--B") !== B + "px") kok.setProperty("--B", B + "px");
-  if (acik || scrollY) scrollTo(0, 0); if (sayfa.open) sayfa.style.top = Math.max(0, B - sayfa.offsetHeight) + "px";
+  const H = tamYukseklik(), yaz = /INPUT|TEXTAREA/.test(document.activeElement?.tagName || ""), acik = !!(yaz && vv && vv.scale < 1.05 && H - vv.height > 140), B = Math.round(acik ? vv.height : H);
+  document.body.classList.toggle("yaziyor", acik); const kok = document.documentElement.style, koy = (k, v) => { if (kok.getPropertyValue(k) !== v) kok.setProperty(k, v); };
+  if (!acik && (scrollY || scrollX)) scrollTo(0, 0);
+  // iPhone klavyeyi açarken görünen alanı aşağı kaydırır; uygulama o alanı izler, kutu klavyenin üstünde kalır
+  const Y = acik ? Math.max(0, Math.round(vv.pageTop)) : 0; koy("--B", B + "px"); koy("--H", H + "px"); koy("--Y", Y + "px"); koy("--ek", Math.max(0, H - innerHeight) + "px");
+  if (sayfa.open) sayfa.style.top = Y + Math.max(0, B - sayfa.offsetHeight) + "px";
 }
-duzen(); vv?.addEventListener("resize", duzen); addEventListener("resize", duzen); addEventListener("orientationchange", () => setTimeout(duzen, 250)); addEventListener("pageshow", duzen);
+addEventListener("scroll", duzen); duzen(); vv?.addEventListener("resize", duzen); vv?.addEventListener("scroll", duzen); addEventListener("resize", duzen); addEventListener("orientationchange", () => setTimeout(duzen, 250)); addEventListener("pageshow", duzen);
 document.addEventListener("focusin", () => setTimeout(duzen, 60)); document.addEventListener("focusout", () => setTimeout(duzen, 60)); setTimeout(duzen, 400); new ResizeObserver(duzen).observe(sayfa);
 ray.addEventListener("pointerdown", () => { if (document.activeElement === $("mesaj")) $("mesaj").blur(); });
 
@@ -371,21 +374,29 @@ ray.addEventListener("pointerdown", () => { if (document.activeElement === $("me
 const N = SAYFALAR.length, mod = x => ((x % N) + N) % N, azalt = matchMedia("(prefers-reduced-motion:reduce)").matches;
 SAYFALAR.forEach(([id, ad, s], i) => { ray.append($(id)); rulet.append(e("button", { type: "button", "aria-label": ad }, s())); });
 let P = 0, cark = 0, tut = null;
-function carkCiz(p) { P = p; const g = Math.min(rulet.clientWidth / 5, 92); [...rulet.children].forEach((b, i) => { let d = mod(i - p + N / 2) - N / 2; const u = Math.abs(d); b.style.transform = `translateX(${Math.sin(d * .5) / Math.sin(.5) * g * .97}px) scaleX(${Math.cos(d * .42)}) scale(${1.16 - Math.min(u, 1) * .2})`; b.style.opacity = u > 2.4 ? 0 : 1 - u * .2; }); $("port").style.setProperty("--ev", Math.max(0, 1 - Math.min(mod(p), N - mod(p)) * 2.2)); }
+function carkCiz(p) { P = p; SAYFALAR.forEach(([id], i) => { const d = mod(i - p + N / 2) - N / 2, s = $(id).style; s.transform = `translate3d(${d * 100}%,0,0)`; s.visibility = Math.abs(d) < .999 ? "visible" : "hidden"; }); const g = Math.min(rulet.clientWidth / 5, 92); [...rulet.children].forEach((b, i) => { let d = mod(i - p + N / 2) - N / 2; const u = Math.abs(d); b.style.transform = `translateX(${Math.sin(d * .5) / Math.sin(.5) * g * .97}px) scaleX(${Math.cos(d * .42)}) scale(${1.16 - Math.min(u, 1) * .2})`; b.style.opacity = u > 2.4 ? 0 : 1 - u * .2; }); $("port").style.setProperty("--ev", Math.max(0, 1 - Math.min(mod(p), N - mod(p)) * 2.2)); }
 function sec(i) { if (i === sayfaNo || i < 0 || i >= N) return; sayfaNo = i; secCiz(); cekNobet(); if (i === 4 && !kartAnim) kartAnim = requestAnimationFrame(akim); }
 function secCiz() { [...rulet.children].forEach((b, i) => i === sayfaNo ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); SAYFALAR.forEach(([id], i) => $(id).inert = i !== sayfaNo); yerTut(); }
-function sayfaya(i) { ray.style.scrollSnapType = "none"; ray.scrollLeft = i * ray.clientWidth; ray.style.scrollSnapType = ""; }
-function don(hedef) { // çarkı en yakın yoldan döndürür, sayfa birlikte kayar; uçtan uca geçişte sayfa solarak değişir
-  cancelAnimationFrame(cark); const p0 = P, i = mod(Math.round(hedef)), t0 = performance.now(), sure = azalt ? 1 : 330, icte = p0 >= 0 && p0 <= N - 1 && hedef >= 0 && hedef <= N - 1; tut = "cark"; ray.style.scrollSnapType = "none";
-  if (!icte && !azalt) ray.animate([{ opacity: 1 }, { opacity: 0, offset: .45 }, { opacity: 1 }], { duration: sure });
-  const ad = n => { const u = Math.min(1, (n - t0) / sure), k = 1 - (1 - u) ** 3, p = p0 + (hedef - p0) * k; carkCiz(p); if (icte) ray.scrollLeft = p * ray.clientWidth; else if (u > .45) ray.scrollLeft = i * ray.clientWidth; if (u < 1) return cark = requestAnimationFrame(ad); P = i; carkCiz(i); sayfaya(i); sec(i); setTimeout(() => { if (tut === "cark") tut = null; }, 60); };
+function don(hedef) { // çarkı ve sayfayı birlikte, en yakın yoldan döndürür
+  cancelAnimationFrame(cark); const p0 = P, i = mod(Math.round(hedef)), t0 = performance.now(), sure = azalt ? 1 : 300; tut = "cark";
+  const ad = n => { const u = Math.min(1, (n - t0) / sure), k = 1 - (1 - u) ** 3; carkCiz(p0 + (hedef - p0) * k); if (u < 1) return cark = requestAnimationFrame(ad); tut = null; carkCiz(i); sec(i); };
   cark = requestAnimationFrame(ad);
 }
 function git(i) { let d = mod(i - P + N / 2) - N / 2; don(P + d); }
-ray.addEventListener("scroll", x => { if (x.target !== ray || tut) return; const p = ray.scrollLeft / ray.clientWidth; carkCiz(p); sec(Math.round(p)); }, { passive: true });
+/* Parmakla geçiş: ilk harekette yön belli olur. Yatay iç alan (oda, ürün rafı) kendi ucuna gelince hareket sayfayı çevirir. */
+ray.addEventListener("scroll", x => { if (x.target === ray) ray.scrollLeft = ray.scrollTop = 0; });
+{ let b = null; const ara = (n, yon) => { for (; n && n !== ray; n = n.parentElement) { const y = yon === "x"; if ((y ? n.scrollWidth - n.clientWidth : n.scrollHeight - n.clientHeight) > 2 && /auto|scroll/.test(getComputedStyle(n)[y ? "overflowX" : "overflowY"])) return n; } return null; };
+  ray.addEventListener("touchstart", x => { if (x.touches.length > 1) { if (b?.mod === "sayfa") don(Math.round(P)); return b = null; } if (x.target.closest(".cevrilir")) return b = null; const t = x.touches[0]; if (tut === "cark") { cancelAnimationFrame(cark); tut = null; } b = { x: t.clientX, y: t.clientY, p: P, son: t.clientX, t: x.timeStamp, hiz: 0, mod: Math.abs(P - Math.round(P)) > .02 ? "sayfa" : "", h: x.target }; if (b.mod) tut = "sayfa"; }, { passive: true });
+  const oyna = x => { if (!b) return; const t = x.touches[0], dx = t.clientX - b.x, dy = t.clientY - b.y;
+    if (!b.mod) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 4) return; if (Math.abs(dx) > Math.abs(dy)) { const k = ara(b.h, "x"); b.mod = k && (dx < 0 ? k.scrollLeft < k.scrollWidth - k.clientWidth - 2 : k.scrollLeft > 2) ? "ic" : "sayfa"; if (b.mod === "sayfa") tut = "sayfa"; } else b.mod = ara(b.h, "y") ? "dik" : "bos"; }
+    if ((b.mod === "sayfa" || b.mod === "bos") && x.cancelable) x.preventDefault(); if (b.mod !== "sayfa") return; const dt = Math.max(1, x.timeStamp - b.t); b.hiz = b.hiz * .4 + (t.clientX - b.son) / dt * .6; b.son = t.clientX; b.t = x.timeStamp; carkCiz(b.p - Math.max(-1, Math.min(1, dx / ray.clientWidth))); };
+  let kaydi = 0; ray.addEventListener("click", x => { if (performance.now() - kaydi < 450) { x.preventDefault(); x.stopPropagation(); } }, true);
+  const bit = x => { if (!b) return; const { mod: m, p, hiz, t } = b; b = null; if (m !== "sayfa") { if (Math.abs(P - Math.round(P)) > .0005) don(Math.round(P)); return; } kaydi = performance.now(); const k = Math.round(p), f = P - k, v = x.timeStamp - t > 90 ? 0 : hiz; don(k + (Math.abs(v) > .25 ? (v < 0 ? (f > -.02 ? 1 : 0) : (f < .02 ? -1 : 0)) : Math.abs(f) > .32 ? Math.sign(f) : 0)); };
+  // Dinleyiciler parmağın bastığı öğeye bağlanır: öğe ekrandan silinse bile hareket kaybolmaz
+  ray.addEventListener("touchstart", x => { const h = x.target, son = y => { if (y.touches.length) return; h.removeEventListener("touchmove", oyna); h.removeEventListener("touchend", son); h.removeEventListener("touchcancel", son); bit(y); }; if (x.touches.length === 1) { h.addEventListener("touchmove", oyna, { passive: false }); h.addEventListener("touchend", son); h.addEventListener("touchcancel", son); } }, { passive: true }); }
 { let x0 = 0, p0 = 0, son = 0, hiz = 0, t = 0, oynadi = false; const g = () => Math.min(rulet.clientWidth / 5, 92);
   rulet.addEventListener("pointerdown", x => { cancelAnimationFrame(cark); x0 = son = x.clientX; p0 = P; hiz = 0; t = x.timeStamp; oynadi = false; tut = "parmak"; rulet.setPointerCapture(x.pointerId); });
-  rulet.addEventListener("pointermove", x => { if (tut !== "parmak") return; if (Math.abs(x.clientX - x0) > 6) oynadi = true; if (!oynadi) return; hiz = (x.clientX - son) / Math.max(1, x.timeStamp - t); son = x.clientX; t = x.timeStamp; const p = p0 - (x.clientX - x0) / g(); carkCiz(p); ray.style.scrollSnapType = "none"; if (p >= 0 && p <= N - 1) ray.scrollLeft = p * ray.clientWidth; });
+  rulet.addEventListener("pointermove", x => { if (tut !== "parmak") return; if (Math.abs(x.clientX - x0) > 6) oynadi = true; if (!oynadi) return; hiz = (x.clientX - son) / Math.max(1, x.timeStamp - t); son = x.clientX; t = x.timeStamp; const p = p0 - (x.clientX - x0) / g(); carkCiz(p); });
   const bit = x => { if (tut !== "parmak") return; if (!oynadi) { const r = rulet.getBoundingClientRect(), d = Math.round((x.clientX - r.left - r.width / 2) / g()); d ? navigator.vibrate?.(6) : 0; return don(Math.round(P) + d); } don(Math.round(P - Math.max(-1.2, Math.min(1.2, hiz * 1.1)))); };
   rulet.addEventListener("pointerup", bit); rulet.addEventListener("pointercancel", bit);
   rulet.addEventListener("keydown", x => { if (x.key === "Enter" || x.key === " ") { x.preventDefault(); git([...rulet.children].indexOf(document.activeElement)); } }); }
@@ -403,11 +414,11 @@ const bosalt = () => { const k = $("komut"); k.classList.remove("bosal", "gelen"
 addEventListener("keydown", x => { if (sayfa.open || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; if (x.key === "ArrowRight") git(mod(sayfaNo + 1)); if (x.key === "ArrowLeft") git(mod(sayfaNo - 1)); });
 
 function hepsi() { anaEkran(); gorevEkrani(); atolyeCiz(); githubEkrani(); kullanimEkrani(); sistemEkrani(); labEkrani(); serit(); halAyarla(); }
-new ResizeObserver(() => { sayfaya(sayfaNo); carkCiz(sayfaNo); cekBoy(); yollar(); }).observe($("home"));
+new ResizeObserver(() => { if (!tut) carkCiz(sayfaNo); cekBoy(); yollar(); }).observe($("home"));
 new ResizeObserver(() => { document.documentElement.style.setProperty("--alt", document.querySelector("footer").offsetHeight + "px"); if (document.body.classList.contains("yaziyor")) cekBoy(); }).observe(document.querySelector("footer"));
 $("kontrolEt").onclick = kontrol; sayfa.addEventListener("close", () => cekNobet());
 document.addEventListener("visibilitychange", () => { cekNobet(); if (!document.hidden) { yenile(true); if (sayfaNo === 4 && !kartAnim) kartAnim = requestAnimationFrame(akim); } });
 setInterval(() => { if (!document.hidden) yenile(true); }, 120000);
-hepsi(); hazirCiz(); secCiz(); carkCiz(0); yenile(true); gonderilen.filter(g => !g.bitti).forEach(izle);
+if (location.hash === "#lab") { sayfaNo = 2; history.replaceState(null, "", location.pathname); } hepsi(); hazirCiz(); secCiz(); carkCiz(sayfaNo); yenile(true); gonderilen.filter(g => !g.bitti).forEach(izle);
 cekirdekAc();
 if ("serviceWorker" in navigator && location.protocol === "https:") { const eski = navigator.serviceWorker.controller; navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {}); let bir; navigator.serviceWorker.addEventListener("controllerchange", () => { if (eski && !bir && !sayfa.open && !$("mesaj").value) { bir = 1; location.reload(); } }); }

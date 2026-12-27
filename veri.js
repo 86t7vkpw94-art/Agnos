@@ -52,6 +52,9 @@ export function veriKur({ anahtar, getir = (...a) => fetch(...a), depo = DEPO })
   // Yardımcıları şimdi yoklat; sonuç durum.json'a düşer
   const kontrolIste = () => api("/issues", { method: "POST", body: JSON.stringify({ title: "[kontrol] Telefondan sağlık kontrolü", body: "AGNOS" }) });
 
+  // Alışveriş araştırması: fiyatlar sunucuda fiyat sitesinden okunur
+  const arastir = q => api("/issues", { method: "POST", body: JSON.stringify({ title: `[araştır] ${q}`.slice(0, 90), body: "AGNOS alışveriş" }) }).then(i => i.number);
+
   // { bitti, kart, model, cevap }
   async function gorevDurumu(no) {
     const [i, y] = await Promise.all([api(`/issues/${no}`), api(`/issues/${no}/comments?per_page=100`)]);
@@ -79,5 +82,5 @@ export function veriKur({ anahtar, getir = (...a) => fetch(...a), depo = DEPO })
     return null; // hâlâ sürüyor; issue açık kalır, sonra gorevDurumu ile bakılır
   }
 
-  return { durum, kontrolIste, cevapOku, gorevVer, gorevDurumu, cevapBekle };
+  return { durum, kontrolIste, arastir, cevapOku, gorevVer, gorevDurumu, cevapBekle };
 }
