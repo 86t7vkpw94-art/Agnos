@@ -1,5 +1,5 @@
 // Önce ağ, olmazsa önbellek: güncelleme hemen gelir, internetsiz de açılır.
-const C = "agnos-15";
+const C = "agnos-16";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => clients.claim())));
 self.addEventListener("fetch", e => {
