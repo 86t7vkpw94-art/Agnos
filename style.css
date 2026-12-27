@@ -247,3 +247,5 @@ dialog.alt{position:absolute}
 .sYas{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;text-align:left}.sYas::before{content:"";flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--yok)}.sYas[aria-pressed=true]::before{border-color:var(--iyi);background:var(--iyi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2304202a' stroke-width='4'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/18px no-repeat}
 
 .sCalt small{display:block;padding:4px 10px 0;color:var(--yok);font-size:12px}
+
+#ustc{position:absolute;z-index:3;left:8px;right:8px;top:calc(var(--st) + 2px);display:flex;justify-content:space-between;pointer-events:none}#ustc button{pointer-events:auto;width:46px;height:44px;display:grid;place-items:center;color:var(--iyi)}.yaziyor #ustc{display:none}
