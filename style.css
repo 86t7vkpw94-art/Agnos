@@ -289,10 +289,12 @@ footer{padding:0 0 calc(var(--sekme) + var(--dip) + 10px);pointer-events:none;z-
 #hat .dolu{stroke-width:1.3;stroke:#7ccfdc}
 
 /* ================= v21: açılış, ekler, sohbette fotoğraf-video-dosya ================= */
-#acilis{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:none;pointer-events:auto;transition:none;padding-bottom:4vh}
+#acilis{position:absolute;inset:0;z-index:9;pointer-events:auto;overflow:hidden;animation:acBit .01s 5s forwards}@keyframes acBit{to{visibility:hidden}}
 .acZemin{position:absolute;inset:0;background:radial-gradient(90% 46% at 50% 42%,#121c22,#0a0e12 60%,var(--bg))}
-.acLogo{position:relative;flex:none}.acLogo svg{position:absolute;overflow:visible;will-change:transform,opacity}
-.acYazi{position:relative;margin:0;text-align:center;font-size:19px;line-height:1.5;letter-spacing:-.005em;color:#a9b6be;min-height:57px}.acYazi span{display:inline-block}.acYazi b,.acYazi i{display:inline-block;font-style:normal}.acYazi b{color:var(--ink);font-weight:600;will-change:transform}
+.acSahne{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding-bottom:4vh}
+.acLogo{position:relative;flex:none}.acLogo svg,.acAd svg{position:absolute;overflow:visible;will-change:transform,opacity}
+.acYazi{position:relative;width:100%;height:46px;display:grid;place-items:center}.acYazi p{grid-area:1/1;margin:0;white-space:nowrap;font-size:min(17px,4.300vw);color:var(--ink)}.acYazi span,.acYazi i{display:inline-block;font-style:normal}.acAd{grid-area:1/1;position:relative}.acAd svg{top:0}
+#cekirdek{transition:opacity .9s}#cekirdek:not(.hazir){opacity:0}
 .ekUc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px 0 12px}.ekUc button{height:98px;border-radius:20px;background:var(--yuz2);box-shadow:inset 0 0 0 1px #ffffff0f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;font-size:15px}.ekUc svg.ik{width:28px;height:28px}.ekUc+.grup{margin-top:18px}
 .ekSatir{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;text-align:left;font-size:17px}.ekSatir .ik{color:var(--sonuk);width:22px;height:22px}
 #fotoOn .fSira{padding:3px 2px 2px}#fotoOn .fSira img,#fotoOn .fBekle{display:block;width:76px;height:76px;border-radius:16px;object-fit:cover;background:#ffffff12}#fotoOn .fBekle{animation:at 1.2s infinite}#fotoOn .fSira button{right:4px;top:4px;width:24px;height:24px;background:#0b0f12d9;color:#fff}#fotoOn .fSira button svg{width:13px;height:13px;stroke-width:2.6}
