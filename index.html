@@ -14,10 +14,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikon-192.png">
 <link rel="apple-touch-icon" href="ikon-180.png">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
-<div id="acilis" aria-hidden="true"></div>
+<div id="acilis"><i class="acZemin"></i></div><script src="acilis.js?v=21"></script>
 <div id="zemin" aria-hidden="true"></div><div id="olcu"></div><div id="olcu2"></div>
 
 <main id="ekranlar">
@@ -45,14 +45,13 @@
 <header id="ust"><button id="kayitAc" type="button" aria-label="Sohbet kayıtları"></button><h1 id="ustAd">AGNOS</h1><button id="ustSag" type="button"></button></header>
 <footer>
   <div id="bildirim" role="status"></div>
-  <div id="hazir" hidden></div>
   <form id="komut">
     <svg id="hat" aria-hidden="true"></svg>
     <button id="serit" type="button" hidden><i></i><span></span><time></time></button>
     <div id="fotoOn" hidden></div>
-    <button id="hazirAc" type="button" aria-label="Hazır komutlar" aria-expanded="false"></button>
+    <button id="hazirAc" type="button" aria-label="Ekle"></button>
     <textarea id="mesaj" rows="1" enterkeyhint="send" aria-label="Mesaj"></textarea>
-    <button id="fotoAc" type="button" aria-label="Fotoğraf ekle"></button><input id="fotoSec" type="file" accept="image/*" multiple hidden>
+    <input id="secKamera" type="file" accept="image/*,video/*" capture="environment" hidden><input id="secFoto" type="file" accept="image/*,video/*" multiple hidden><input id="secDosya" type="file" multiple hidden>
     <button id="gonder" type="submit" aria-label="Gönder" disabled></button>
   </form>
   <nav id="rulet" aria-label="Bölümler"></nav>
@@ -60,6 +59,6 @@
 
 <div id="cekK"></div>
 <dialog id="sayfa" class="alt"><div class="tutamac"></div><div id="sayfaIc"></div></dialog>
-<script type="module" src="app.js?v=20"></script>
+<script type="module" src="app.js?v=21"></script>
 </body>
 </html>
