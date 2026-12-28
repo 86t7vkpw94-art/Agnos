@@ -4,32 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AGNOS</title>
-<meta name="theme-color" content="#05090f">
+<meta name="theme-color" content="#07090c">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="AGNOS">
+<script>try{if(localStorage.getItem("agnos.gorunum")==="eski")location.replace("eski/"+location.hash)}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikon-192.png">
 <link rel="apple-touch-icon" href="ikon-180.png">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <div id="acilis" aria-hidden="true"></div>
-<div id="olcu"></div><div id="olcu2"></div>
+<div id="zemin" aria-hidden="true"></div><div id="olcu"></div><div id="olcu2"></div>
 
 <main id="ekranlar">
   <section id="home" class="ekran" aria-label="Ana ekran">
     <canvas id="cekirdek" aria-hidden="true"></canvas>
+    <div id="film" aria-hidden="true"></div>
     <div id="dugumler"></div>
-    <div id="ustc"><button id="kayitAc" type="button" aria-label="Sohbet kayıtları"></button><button id="yeniAc" type="button" aria-label="Yeni sohbet"></button></div>
-    <button id="ozet" type="button" hidden></button>
+    <div id="karsila"></div>
+    <section id="sohbet" aria-label="Sohbet" hidden></section>
   </section>
-  <section id="tasks" class="ekran kay" aria-label="Görevler"><header><h1>Görevler</h1></header><div id="atolyeKutu"><canvas id="atolye" aria-hidden="true"></canvas><div id="atolyeDokun"></div></div><div id="gorevler"></div></section>
-  <section id="usage" class="ekran kay" aria-label="Kullanım"><header><h1>Kullanım</h1></header><div id="hucreler"></div></section>
+  <section id="tasks" class="ekran kay" aria-label="Görevler"><div id="atolyeKutu"><canvas id="atolye" aria-hidden="true"></canvas><div id="atolyeDokun"></div></div><div id="gorevler"></div></section>
+  <section id="usage" class="ekran kay" aria-label="Kullanım"><div id="hucreler"></div></section>
   <section id="system" class="ekran kay" aria-label="Sistem sağlığı">
-    <header><h1>Sistem</h1></header>
+    
     <div id="sagUst"><i id="sagIsik"></i><div><strong id="sagBaslik"></strong><small id="sagAlt"></small></div><button id="kontrolEt" type="button">Kontrol et</button></div>
     <div id="devreKart"><canvas id="yolZemin"></canvas><canvas id="yolAkim"></canvas><div id="kartlar"></div></div>
     <div id="uyarilar"></div>
@@ -39,24 +41,25 @@
   <section id="shop" class="ekran kay" aria-label="Alışveriş"></section>
 </main>
 
-<section id="sohbet" aria-label="Sohbet" hidden></section>
+<div id="cam" aria-hidden="true"></div>
+<header id="ust"><button id="kayitAc" type="button" aria-label="Sohbet kayıtları"></button><h1 id="ustAd">AGNOS</h1><button id="ustSag" type="button"></button></header>
 <footer>
   <div id="bildirim" role="status"></div>
-  <div id="port" aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="hazir" hidden></div>
   <form id="komut">
     <svg id="hat" aria-hidden="true"></svg>
     <button id="serit" type="button" hidden><i></i><span></span><time></time></button>
     <div id="fotoOn" hidden></div>
     <button id="hazirAc" type="button" aria-label="Hazır komutlar" aria-expanded="false"></button>
+    <textarea id="mesaj" rows="1" enterkeyhint="send" aria-label="Mesaj"></textarea>
     <button id="fotoAc" type="button" aria-label="Fotoğraf ekle"></button><input id="fotoSec" type="file" accept="image/*" multiple hidden>
-    <textarea id="mesaj" rows="1" enterkeyhint="send" aria-label="Komut"></textarea>
     <button id="gonder" type="submit" aria-label="Gönder" disabled></button>
   </form>
   <nav id="rulet" aria-label="Bölümler"></nav>
 </footer>
 
+<div id="cekK"></div>
 <dialog id="sayfa" class="alt"><div class="tutamac"></div><div id="sayfaIc"></div></dialog>
-<script type="module" src="app.js?v=19"></script>
+<script type="module" src="app.js?v=20"></script>
 </body>
 </html>
