@@ -49,6 +49,9 @@ export function veriKur({ anahtar, getir = (...a) => fetch(...a), depo = DEPO })
     return { no: i.number, baslik: i.title, url: i.html_url };
   }
 
+  // Video kurgusu ve Obsidian notu: "[video] id" ya da "[not] ilk sözler"
+  const ozelIs = (title, body) => api("/issues", { method: "POST", body: JSON.stringify({ title: title.slice(0, 90), body }) });
+
   // Yardımcıları şimdi yoklat; sonuç durum.json'a düşer
   const kontrolIste = () => api("/issues", { method: "POST", body: JSON.stringify({ title: "[kontrol] Telefondan sağlık kontrolü", body: "AGNOS" }) });
 
@@ -84,5 +87,5 @@ export function veriKur({ anahtar, getir = (...a) => fetch(...a), depo = DEPO })
 
   const masa = () => api("/contents/Projeler/AGNOS/mobil/masa.json", { ham: true });
 
-  return { durum, masa, kontrolIste, arastir, cevapOku, gorevVer, gorevDurumu, cevapBekle };
+  return { durum, masa, ozelIs, kontrolIste, arastir, cevapOku, gorevVer, gorevDurumu, cevapBekle };
 }

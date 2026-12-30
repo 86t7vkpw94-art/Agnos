@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AGNOS</title>
-<meta name="theme-color" content="#07090c">
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,12 +14,20 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikon-192.png">
 <link rel="apple-touch-icon" href="ikon-180.png">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 </head>
 <body>
-<div id="acilis"><i class="acZemin"></i></div><script src="acilis.js?v=24"></script>
+<div id="acilis"><i class="acZemin"></i></div><script src="acilis.js?v=25"></script>
 <div id="zemin" aria-hidden="true"></div><div id="olcu"></div><div id="olcu2"></div>
 
+<div id="kabuk">
+<aside id="panel" aria-label="Sohbetler ve bölümler">
+  <div id="panelUst"><strong>AGNOS</strong><button id="cekAraAc" type="button" aria-label="Sohbetlerde ara"></button></div>
+  <input id="cekAra" type="search" placeholder="Sohbetlerde ara" aria-label="Sohbetlerde ara" enterkeyhint="search">
+  <div id="panelKay"><nav id="bolumler" aria-label="Bölümler"></nav><div id="kayit"></div></div>
+  <div id="panelAlt"><button id="cekBen" type="button" aria-label="Ayarlar"><i>A</i><span>Ali</span></button><button id="cekYeni" type="button"></button></div>
+</aside>
+<div id="govde">
 <main id="ekranlar">
   <section id="home" class="ekran" aria-label="Ana ekran">
     <canvas id="cekirdek" aria-hidden="true"></canvas>
@@ -43,7 +51,7 @@
 </main>
 
 <div id="cam" aria-hidden="true"></div>
-<header id="ust"><button id="kayitAc" type="button" aria-label="Sohbet kayıtları"></button><h1 id="ustAd">AGNOS</h1><button id="ustSag" type="button"></button></header>
+<header id="ust"><button id="kayitAc" type="button" aria-label="Sohbet kayıtları"></button><button id="ustAd" type="button"></button><button id="ustSag" type="button"></button></header>
 <footer>
   <div id="bildirim" role="status"></div>
   <form id="komut">
@@ -51,16 +59,16 @@
     <button id="serit" type="button" hidden><i></i><span></span><time></time></button>
     <div id="kip" hidden></div>
     <div id="fotoOn" hidden></div>
+    <textarea id="mesaj" rows="1" enterkeyhint="enter" aria-label="Mesaj"></textarea>
     <button id="hazirAc" type="button" aria-label="Ekle"></button>
-    <textarea id="mesaj" rows="1" enterkeyhint="send" aria-label="Mesaj"></textarea>
     <input id="secKamera" type="file" accept="image/*,video/*" capture="environment" hidden><input id="secFoto" type="file" accept="image/*,video/*" multiple hidden><input id="secDosya" type="file" multiple hidden>
     <button id="gonder" type="submit" aria-label="Gönder" disabled></button>
   </form>
-  <nav id="rulet" aria-label="Bölümler"></nav>
 </footer>
-
-<div id="cekK"></div>
+<div id="perde" aria-hidden="true"></div>
+</div>
+</div>
 <dialog id="sayfa" class="alt"><div class="tutamac"></div><div id="sayfaIc"></div></dialog>
-<script type="module" src="app.js?v=24"></script>
+<script type="module" src="app.js?v=25"></script>
 </body>
 </html>
