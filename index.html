@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AGNOS</title>
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#04070d">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="AGNOS">
-<script>try{if(localStorage.getItem("agnos.gorunum")==="eski")location.replace("eski/"+location.hash)}catch(e){}</script>
+<script>try{if(localStorage.getItem("agnos.gorunum")==="eski")location.replace("eski/"+location.hash);document.documentElement.dataset.renk=localStorage.getItem("agnos.renk")||"mavi"}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikon-192.png">
 <link rel="apple-touch-icon" href="ikon-180.png">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
-<div id="acilis"><i class="acZemin"></i></div><script src="acilis.js?v=25"></script>
+<div id="acilis"><i class="acZemin"></i></div><script src="acilis.js?v=26"></script>
 <div id="zemin" aria-hidden="true"></div><div id="olcu"></div><div id="olcu2"></div>
 
 <div id="kabuk">
 <aside id="panel" aria-label="Sohbetler ve bölümler">
-  <div id="panelUst"><strong>AGNOS</strong><button id="cekAraAc" type="button" aria-label="Sohbetlerde ara"></button></div>
+  <div id="panelUst"><svg class="marka" viewBox="0 -70 368 74" fill="none" stroke="currentColor" role="img" aria-label="AGNOS"><g transform="translate(37)"><g transform="translate(-512.5 -784.5)"><path d="M512.5 722 487 781M497 763H531" stroke-width="4.6"/><path d="M513 721 538 781" stroke-width="9.5"/><path d="M476 782.500H498M524 782.500H552" stroke-width="4"/><path d="M513 713 508.500 724H519z" fill="#fff" stroke="none"/></g></g><g transform="translate(123)"><g transform="translate(-513 -847.500)"><path d="M532.7 801.3A26.5 26.5 0 1 0 533.9 835.3M536.5 819V838" stroke-width="7.6"/><path d="M526 818H547M534.200 806.300v-7" stroke-width="4"/></g></g><g transform="translate(204)"><path d="M-22-60V-2M22-60V-1" stroke-width="4.6"/><path d="M-21.500-60 21.500-3" stroke-width="9.500"/><path d="M-32-60H-17M12-60H32M-32-2H-12" stroke-width="4"/></g><g transform="translate(281)"><circle cy="-30.300" r="26.500" stroke-width="7.600"/></g><g transform="translate(347)"><path d="M15.500-46C11-54 5-57-1-57-10-57-16.500-52-16.500-44.500-16.500-28 17-34 17-15.500 17-7.500 9.500-3.500 0-3.500-7.500-3.500-13.500-7-17-14.500" stroke-width="7.600"/><path d="M16.200-44v-14M-17.700-16V-2" stroke-width="3.600"/></g></svg><button id="cekAraAc" type="button" aria-label="Sohbetlerde ara"></button></div>
   <input id="cekAra" type="search" placeholder="Sohbetlerde ara" aria-label="Sohbetlerde ara" enterkeyhint="search">
   <div id="panelKay"><nav id="bolumler" aria-label="Bölümler"></nav><div id="kayit"></div></div>
   <div id="panelAlt"><button id="cekBen" type="button" aria-label="Ayarlar"><i>A</i><span>Ali</span></button><button id="cekYeni" type="button"></button></div>
@@ -69,6 +69,6 @@
 </div>
 </div>
 <dialog id="sayfa" class="alt"><div class="tutamac"></div><div id="sayfaIc"></div></dialog>
-<script type="module" src="app.js?v=25"></script>
+<script type="module" src="app.js?v=26"></script>
 </body>
 </html>

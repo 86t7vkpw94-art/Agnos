@@ -3,7 +3,7 @@ import { veriKur } from "./veri.js";
 import { createModuleStore } from "./modules.js";
 import { mountCharacter } from "./character/agnos-char.js";
 import { shrink, split } from "./foto.js";
-import { alisverisKur } from "./alisveris.js?v=25"; import { menuKur } from "./menu.js?v=25"; import { flortKur } from "./flort.js?v=25"; import { sohbetKur } from "./sohbet.js?v=25"; import { ekHazirla, boyutSoz, sureSoz, uzanti } from "./ekler.js?v=25";
+import { alisverisKur } from "./alisveris.js?v=26"; import { menuKur } from "./menu.js?v=26"; import { flortKur } from "./flort.js?v=26"; import { sohbetKur } from "./sohbet.js?v=26"; import { ekHazirla, boyutSoz, sureSoz, uzanti } from "./ekler.js?v=26";
 
 const $ = i => document.getElementById(i);
 const e = (tag, ayar = {}, ...ic) => {
@@ -16,6 +16,7 @@ const json = (k, y) => { try { return JSON.parse(depo.al(k)) ?? y; } catch { ret
 
 /* ---------- simgeler ---------- */
 const CIZIM = {
+  damla: '<path d="M12 3.500c3.600 4.200 6 7.200 6 10.300a6 6 0 0 1-12 0c0-3.100 2.400-6.100 6-10.300z"/>',
   dunya: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.600 2.500 3.700 5.300 3.700 8.500s-1.100 6-3.700 8.500c-2.600-2.500-3.700-5.300-3.700-8.500s1.100-6 3.700-8.500z"/>', yenile: '<path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400L19.500 9M19.500 4.500V9H15"/>', asagiOk: '<path d="m6.500 9.500 5.500 5.500 5.500-5.500"/>', dur: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>', ara: '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>',
   core: '<path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v6M4 16.6l5.2-3M20 16.6l-5.2-3"/>',
   gorev: '<path d="M4 6.5 5.6 8 8.5 5M4 12.5 5.6 14 8.5 11M4 18.5 5.6 20 8.5 17M12 6.8h8M12 12.8h8M12 18.8h8"/>',
@@ -101,7 +102,7 @@ async function logoResim(id) {
   return new Promise((o, x) => { const i = new Image(), u = URL.createObjectURL(new Blob([t], { type: "image/svg+xml" })); i.onload = () => { o(i); setTimeout(() => URL.revokeObjectURL(u), 500); }; i.onerror = x; i.src = u; });
 }
 async function cekirdekAc() {
-  try { const m = await import("./cekirdek.js?v=25"); atolyeAc(m); cek = m.cekirdekKur($("cekirdek"), { yardimci: YARDIMCI, gecis: GECIS, ana: ANA, logo: logoResim }); cekBoy(); anaEkran(); cekHazir = true; cek.uyandir(); cekNobet(); }
+  try { const m = await import("./cekirdek.js?v=26"); atolyeAc(m); cek = m.cekirdekKur($("cekirdek"), { yardimci: YARDIMCI, gecis: GECIS, ana: ANA, logo: logoResim }); cekBoy(); anaEkran(); cekHazir = true; cek.uyandir(); cekNobet(); }
   catch (x) { console.warn(x); $("home").classList.add("duz"); anaEkran(); }
   $("cekirdek").classList.add("hazir");
 }
@@ -208,7 +209,7 @@ function yollar() { // bakır yollar bir kez çizilir; akım ayrı katmanda oyna
   const c = $("yolZemin"), w = $("devreKart").clientWidth, h = $("devreKart").clientHeight, q = Math.min(devicePixelRatio || 1, 2); if (!w) return;
   for (const x of [c, $("yolAkim")]) { x.width = w * q; x.height = h * q; } const g = c.getContext("2d"); g.scale(q, q); let t = 11; const rn = () => (t = t * 16807 % 2147483647) / 2147483647;
   const cx = w / 2, cy = h * .51; yolList = [];
-  g.strokeStyle = "#17323a"; g.lineWidth = 1.1; for (let i = 0; i < 46; i++) { let x = rn() * w, y = rn() * h; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 3; j++) { const u = 14 + rn() * 46, a = [0, 45, 90, 135, 180, 225, 270, 315][rn() * 8 | 0] * Math.PI / 180; x += Math.cos(a) * u; y += Math.sin(a) * u; g.lineTo(x, y); } g.stroke(); g.beginPath(); g.arc(x, y, 2.3, 0, 7); g.stroke(); }
+  g.strokeStyle = "#1a3157"; g.lineWidth = 1.1; for (let i = 0; i < 46; i++) { let x = rn() * w, y = rn() * h; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 3; j++) { const u = 14 + rn() * 46, a = [0, 45, 90, 135, 180, 225, 270, 315][rn() * 8 | 0] * Math.PI / 180; x += Math.cos(a) * u; y += Math.sin(a) * u; g.lineTo(x, y); } g.stroke(); g.beginPath(); g.arc(x, y, 2.3, 0, 7); g.stroke(); }
   for (const [id, [px1, py]] of Object.entries(KART)) { const x0 = w * px1 / 100, y0 = h * py / 100, r = RENK[dugum(id).saglik] || "yok", kapali = r === "yok"; const dikey = Math.abs(px1 - 50) < 30;
     for (let j = -1; j <= 1; j++) { const o = j * 5, P = []; if (dikey) { const s = Math.sign(cy - y0), ex = cx + (px1 - 50) * .6 + o, ey = cy - s * 40, m = Math.abs(ex - (x0 + o)); P.push([x0 + o, y0 + s * 20], [x0 + o, ey - s * (m + 6)], [ex, ey - s * 6], [ex, ey]); } else { const s = Math.sign(cx - x0), ey = cy + (py - 60) * .95 + o, ex = cx - s * 40, m = Math.min(Math.abs(ey - (y0 + o)), Math.abs(ex - x0) - 46); P.push([x0 + s * 20, y0 + o], [x0 + s * (34 + (1 - Math.abs(py - 60) / 27) * 8), y0 + o]); const a = P[1][0]; P.push([a + s * m * .55, ey]); P.push([ex, ey]); }
       g.lineJoin = "round"; g.strokeStyle = "#000a"; g.lineWidth = 4; const ciz2 = () => { g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }; ciz2(); g.strokeStyle = r === "bozuk" ? "#7a2f2b" : kapali ? "#3b4a50" : "#a5763f"; g.lineWidth = 2; ciz2(); g.strokeStyle = "#ffffff1c"; g.lineWidth = .7; ciz2();
@@ -218,7 +219,7 @@ function yollar() { // bakır yollar bir kez çizilir; akım ayrı katmanda oyna
 }
 function akim(n) {
   kartAnim = 0; const c = $("yolAkim"), g = c.getContext("2d"), q = Math.min(devicePixelRatio || 1, 2); g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, c.width, c.height); g.lineCap = "round"; g.lineJoin = "round"; g.globalCompositeOperation = "lighter";
-  const RK = { iyi: "111,227,255", zor: "255,176,58", bozuk: "255,74,61" };
+  const RK = { iyi: RENKLI(), zor: "255,176,58", bozuk: "255,74,61" };
   for (const y of yolList) { const s = yanan.get(y.id), guc = s ? 1 : y.r === "iyi" ? .75 : y.r === "zor" ? .8 : 0; if (!guc && y.r !== "bozuk") continue; if (y.r === "bozuk" && !s && Math.sin(n / 90 + y.f * 9) < .2) continue; const u = 26 * (s ? 2 : 1), hiz = s ? .32 : y.r === "zor" ? .03 : .055, d = (n * hiz + y.f * y.L * 2) % (y.L + u + 60);
     for (const [kal, op] of [[7, .1], [4, .22], [1.7, .95]]) { g.strokeStyle = `rgba(${RK[y.r] || RK.iyi},${op * (guc || .7)})`; g.lineWidth = kal; g.setLineDash([u, y.L + 200]); g.lineDashOffset = u - d; g.beginPath(); y.P.forEach(([x, z], i) => i ? g.lineTo(x, z) : g.moveTo(x, z)); g.stroke(); } }
   if (!document.hidden && sayfaNo === 4 && !matchMedia("(prefers-reduced-motion:reduce)").matches) kartAnim = requestAnimationFrame(akim);
@@ -425,8 +426,10 @@ panel.inert = true; $("perde").onclick = () => cekKur(false);
 $("cekAraAc").append(ciz("ara")); $("cekAraAc").onclick = () => { const v = panel.classList.toggle("arar"); if (v) odakla($("cekAra")); else { $("cekAra").value = ""; $("cekAra").oninput(); $("cekAra").blur(); } };
 $("cekYeni").append(ciz("yenis"), "Yeni sohbet"); $("cekYeni").onclick = () => { cekKur(false); masa.yeni(); setTimeout(() => dokunmatik || odakla($("mesaj")), 50); };
 $("cekBen").onclick = () => ayarAc();
+const RENKLER = [["mavi", "Mavi", 216], ["buz", "Buz", 192], ["mor", "Mor", 258], ["bakir", "Bakır", 24]], RENKLI = () => ({ buz: "111,227,255", mor: "178,150,255", bakir: "255,176,110" })[document.documentElement.dataset.renk] || "112,178,255";
+function renkAc() { const simdi = () => document.documentElement.dataset.renk || "mavi", k = e("div", { cls: "renkler" }), ciz1 = () => k.replaceChildren(...RENKLER.map(([id, ad, t]) => { const i = e("i"); i.style.setProperty("--t", t); return e("button", { type: "button", "aria-pressed": String(simdi() === id), onclick: () => { document.documentElement.dataset.renk = id; depo.koy("renk", id); ciz1(); } }, i, ad); })); ciz1(); ac(baslik(ciz("ayar"), "Renk", "Dokunduğun anda değişir"), k); }
 function ayarAc() { const S = (ik, ad, alt, f) => e("button", { type: "button", cls: "satir ay", onclick: f }, ciz(ik), e("div", {}, e("strong", { textContent: ad }), alt ? e("small", { textContent: alt }) : null), ciz("ileri")), b = f => () => anahtar ? f() : baglan();
-  ac(baslik(ciz("ayar"), "Ayarlar", ""), S("beyin", "Hafıza", "Senin hakkında bildikleri", b(() => masa.hafizaSayfa())), S("kisi", "Tanıttığın kişiler", "Adını yazınca kim olduğu bilinir", b(() => masa.kisiSayfa())), S("motor", "Hazır komutlar", "Artı menüsünden tek dokunuşla", () => duzenle("command")), S("dosya", "Obsidian notları", veri?.notlar?.length ? "Bağlı, her sohbette okunur" : "Durum bilgisi yok", () => dugumAc("obsidian")), S("igne", "GitHub bağlantısı", anahtar ? "Bağlı" : "Bağlı değil", () => baglan()), S("geri", "Önceki görünüm", "24. sürüm, sohbetlerin aynı kalır", () => { depo.koy("gorunum", "eski"); location.replace("eski/"); }), e("p", { cls: "soluk", textContent: `AGNOS ${SURUM}. Ana ekrana art arda üç kez dokununca cam açılır.` })); }
+  ac(baslik(ciz("ayar"), "Ayarlar", ""), S("beyin", "Hafıza", "Senin hakkında bildikleri", b(() => masa.hafizaSayfa())), S("kisi", "Tanıttığın kişiler", "Adını yazınca kim olduğu bilinir", b(() => masa.kisiSayfa())), S("motor", "Hazır komutlar", "Artı menüsünden tek dokunuşla", () => duzenle("command")), S("damla", "Renk", RENKLER.find(r => r[0] === (document.documentElement.dataset.renk || "mavi"))[1], renkAc), S("dosya", "Obsidian notları", veri?.notlar?.length ? "Bağlı, her sohbette okunur" : "Durum bilgisi yok", () => dugumAc("obsidian")), S("igne", "GitHub bağlantısı", anahtar ? "Bağlı" : "Bağlı değil", () => baglan()), S("geri", "Önceki görünüm", "24. sürüm, sohbetlerin aynı kalır", () => { depo.koy("gorunum", "eski"); location.replace("eski/"); }), e("p", { cls: "soluk", textContent: `AGNOS ${SURUM}. Ana ekrana art arda üç kez dokununca cam açılır.` })); }
 /* Parmak: sağa çekince panel açılır, sola çekince kapanır. Yatay kayan iç alan kendi ucuna gelmeden karışmaz. */
 { let b = null, kaydiT = 0; const en = () => panel.offsetWidth, ara = (n, x) => { for (; n && n !== document.body; n = n.parentElement) if ((x ? n.scrollWidth - n.clientWidth : n.scrollHeight - n.clientHeight) > 2 && /auto|scroll/.test(getComputedStyle(n)[x ? "overflowX" : "overflowY"])) return n; return null; };
   const oyna = x => { if (document.body.classList.contains("menude") || camTut) { b = null; if (x.cancelable) x.preventDefault(); return; } if (!b) return; const t = x.touches[0], dx = t.clientX - b.x, dy = t.clientY - b.y;
@@ -457,7 +460,7 @@ setInterval(() => { if (!document.hidden) yenile(true); }, 120000);
 if (location.hash === "#lab") { sayfaNo = 2; history.replaceState(null, "", location.pathname); } if (anahtar) { masa.kisiAl(); masa.listeAl(); } hepsi(); hazirCiz(); secCiz(); yenile(true); gonderilen.filter(g => !g.bitti).forEach(izle);
 cekirdekAc();
 // Yeni sürüm kullanırken araya girmez: bir sonraki açılışta ya da uzun aradan sonra dönünce gelir.
-const SURUM = 25; let gizli = 0; async function surumBak() { const ara = gizli ? Date.now() - gizli : 0; gizli = 0; if (ara < 240000 || location.protocol !== "https:" || $("mesaj").value || foto.length || sayfa.open) return; try { const n = +(await (await fetch("surum.txt?" + Date.now(), { cache: "no-store", signal: AbortSignal.timeout(1200) })).text()); if (n > SURUM && !$("mesaj").value && !document.hidden) { await (await navigator.serviceWorker?.getRegistration())?.update().catch(() => {}); location.replace(location.pathname); } } catch {} } document.addEventListener("visibilitychange", () => document.hidden ? gizli = Date.now() : surumBak()); { const t = depo.al("taslak"); if (t) { $("mesaj").value = t; depo.koy("taslak", null); boy(); sarj(); } }
+const SURUM = 26; let gizli = 0; async function surumBak() { const ara = gizli ? Date.now() - gizli : 0; gizli = 0; if (ara < 240000 || location.protocol !== "https:" || $("mesaj").value || foto.length || sayfa.open) return; try { const n = +(await (await fetch("surum.txt?" + Date.now(), { cache: "no-store", signal: AbortSignal.timeout(1200) })).text()); if (n > SURUM && !$("mesaj").value && !document.hidden) { await (await navigator.serviceWorker?.getRegistration())?.update().catch(() => {}); location.replace(location.pathname); } } catch {} } document.addEventListener("visibilitychange", () => document.hidden ? gizli = Date.now() : surumBak()); { const t = depo.al("taslak"); if (t) { $("mesaj").value = t; depo.koy("taslak", null); boy(); sarj(); } }
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
 
 // Kutudaki düğmelere basınca klavye inip düğme parmağın altından kaçmasın
