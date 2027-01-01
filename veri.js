@@ -87,5 +87,7 @@ export function veriKur({ anahtar, getir = (...a) => fetch(...a), depo = DEPO })
 
   const masa = () => api("/contents/Projeler/AGNOS/mobil/masa.json", { ham: true });
 
-  return { durum, masa, ozelIs, kontrolIste, arastir, cevapOku, gorevVer, gorevDurumu, cevapBekle };
+  const yapitlar = () => api("/contents/Projeler/AGNOS/mobil/yapitlar.json", { ham: true });
+
+  return { durum, masa, yapitlar, ozelIs, kontrolIste, arastir, cevapOku, gorevVer, gorevDurumu, cevapBekle };
 }
