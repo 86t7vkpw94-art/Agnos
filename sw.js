@@ -1,5 +1,5 @@
 // Dosyalar sürümle birlikte saklanır ve telefondan açılır; yalnız ana sayfa ağa bakar, ağ yavaşsa saklanan açılır. Her yayında C değişir.
-const C = "agnos-26", ILK = ["style.css?v=26", "acilis.js?v=26", "app.js?v=26", "sohbet.js?v=26", "ekler.js?v=26", "alisveris.js?v=26", "menu.js?v=26", "bicim.js?v=26", "flort.js?v=26", "cekirdek.js?v=26", "veri.js", "modules.js", "foto.js", "character/agnos-char.js"];
+const C = "agnos-27", ILK = ["style.css?v=27", "acilis.js?v=27", "app.js?v=27", "sohbet.js?v=27", "ekler.js?v=27", "alisveris.js?v=27", "menu.js?v=27", "bicim.js?v=27", "flort.js?v=27", "cekirdek.js?v=27", "veri.js", "modules.js", "foto.js", "character/agnos-char.js"];
 const koy = async (k, r) => { if (r.ok) { const c = r.clone(); await (await caches.open(C)).put(k, c); } return r; };
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(Promise.all([...ILK, "./"].map(u => fetch(u, { cache: "no-cache" }).then(r => koy(u, r)).catch(() => {})))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => clients.claim())));

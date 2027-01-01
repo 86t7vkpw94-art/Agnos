@@ -1,5 +1,5 @@
 // AGNOS sohbeti: tek ses. Adımlar canlı görünür, cevap akarak yazılır, mesaj yerinde düzenlenir. Sunucu adresi ve anahtarı gizli depodan okunur; burada anahtar yok.
-import { bicimKur, temizMetin } from "./bicim.js?v=26";
+import { bicimKur, temizMetin } from "./bicim.js?v=27";
 export function sohbetKur(K, { e, ciz, logo, ac, kapat, baslik, bildir, depo, masaAl, kucult, isVer, eskiler, eskiAc, degisti, duzen, cek, adla, one, onde, listeDegisti, boyutSoz, sureSoz, uzanti, suren, menu, kopya, ozelIs, yazma }) {
   const AD = { groq: "Groq", gemini: "Gemini", cloudflare: "Cloudflare", claude: "Claude", chatgpt: "ChatGPT" }, IK = { groq: "groq", gemini: "gemini", cloudflare: "cloudflare", claude: "claude", chatgpt: "openai" }, bicim = bicimKur({ e, ciz, kopya });
   const ADIMIK = { dusun: "core", web: "dunya", sayfa: "dosya", not: "beyin", sohbet: "balon", hafiza: "beyin", dosya: "dosya", youtube: "oynat", ciz: "foto", yaz: "kalem" };
