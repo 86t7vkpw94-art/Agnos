@@ -3,7 +3,7 @@ import { veriKur } from "./veri.js";
 import { createModuleStore } from "./modules.js";
 import { mountCharacter } from "./character/agnos-char.js";
 import { shrink, split } from "./foto.js";
-import { alisverisKur } from "./alisveris.js?v=28"; import { menuKur } from "./menu.js?v=28"; import { flortKur } from "./flort.js?v=28"; import { yapitKur } from "./yapit.js?v=28"; import { sohbetKur } from "./sohbet.js?v=28"; import { ekHazirla, boyutSoz, sureSoz, uzanti } from "./ekler.js?v=28";
+import { alisverisKur } from "./alisveris.js?v=29"; import { menuKur } from "./menu.js?v=29"; import { flortKur } from "./flort.js?v=29"; import { yapitKur } from "./yapit.js?v=29"; import { sohbetKur } from "./sohbet.js?v=29"; import { ekHazirla, boyutSoz, sureSoz, uzanti } from "./ekler.js?v=29";
 
 const $ = i => document.getElementById(i);
 const e = (tag, ayar = {}, ...ic) => {
@@ -103,7 +103,7 @@ async function logoResim(id) {
   return new Promise((o, x) => { const i = new Image(), u = URL.createObjectURL(new Blob([t], { type: "image/svg+xml" })); i.onload = () => { o(i); setTimeout(() => URL.revokeObjectURL(u), 500); }; i.onerror = x; i.src = u; });
 }
 async function cekirdekAc() {
-  try { const m = await import("./cekirdek.js?v=28"); atolyeAc(m); cek = m.cekirdekKur($("cekirdek"), { yardimci: YARDIMCI, gecis: GECIS, ana: ANA, logo: logoResim }); cekBoy(); anaEkran(); cekHazir = true; cek.uyandir(); cekNobet(); }
+  try { const m = await import("./cekirdek.js?v=29"); atolyeAc(m); cek = m.cekirdekKur($("cekirdek"), { yardimci: YARDIMCI, gecis: GECIS, ana: ANA, logo: logoResim }); cekBoy(); anaEkran(); cekHazir = true; cek.uyandir(); cekNobet(); }
   catch (x) { console.warn(x); $("home").classList.add("duz"); anaEkran(); }
   $("cekirdek").classList.add("hazir");
 }
@@ -349,7 +349,7 @@ const kaydet = () => depo.koy("gonderilen", JSON.stringify(gonderilen.filter(g =
 const sekmeIsik = () => { $("kayitAc").dataset.is = masa.acikMi() ? "" : canli?.yazan ? "yaziyor" : canli?.yeni ? "yeni" : ""; gonderCiz(); };
 /* Süren iş: komut çubuğunun üstünde her odada görünür, cevap gelince cevaba döner */
 let cevapli = null, sayac, canli = json("sonSohbet", null);
-const ISDURUM = { agnos: "AGNOS çalışıyor", video: "Video hazırlanıyor" }, KIM = { groq: "Groq", gemini: "Gemini", cloudflare: "Cloudflare", agnos: "AGNOS", claude: "Claude", chatgpt: "ChatGPT", ali: "Sen" };
+const ISDURUM = { agnos: "AGNOS çalışıyor", video: "Video hazırlanıyor", gpt: "ChatGPT düşünüyor" }, KIM = { groq: "Groq", gemini: "Gemini", cloudflare: "Cloudflare", agnos: "AGNOS", claude: "Claude", chatgpt: "ChatGPT", ali: "Sen" };
 function serit() { // tek satır: masada ne oluyor; dokununca sohbet açılır
   const s = $("serit"), g = cevapli || gonderilen.find(x => !x.bitti); clearInterval(sayac); masa.isler(); if (masa.acikMi()) { sekmeIsik(); return s.hidden = true; }
   if (canli?.yazan || !g) { sekmeIsik(); s.hidden = !anahtar || masa.acikMi() || sayfaNo === 0 && !canli?.yazan && !canli?.yeni || !(canli?.yazan || canli?.yeni); s.className = canli?.yazan ? "" : canli?.yeni ? "geldi" : "bos"; s.children[1].textContent = canli?.yazan ? ISDURUM[canli.yazan] || "AGNOS çalışıyor" : canli?.metin ? `${KIM[canli.kim] || "AGNOS"}: ${canli.metin}` : "Sohbetler"; s.children[2].textContent = "Aç"; s.onclick = () => { if (canli) canli.yeni = false; masa.ac(); serit(); }; return; }
